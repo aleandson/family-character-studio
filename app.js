@@ -2,7 +2,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 
 const stage = document.querySelector("#stage");
 const loading = document.querySelector("#stageLoading");
-const state = { skin:"#d99a72", hair:"#38251f", outfit:"#e8799a", hairStyle:"short", top:"tee", bottom:"pants", shoes:"sneakers", accessory:"none" };
+const state = { skin:"#d99a72", hair:"#38251f", outfit:"#e8799a", hairStyle:"short", top:"hoodie", bottom:"pants", shoes:"sneakers", accessory:"none" };
 const savedKey = "family-character-studio-avatar";
 const skinNames = {"#d99a72":"Natural","#f0c49b":"Claro","#a96543":"Moreno","#70432f":"Escuro","#e7b58f":"Dourado"};
 let scene, camera, renderer, avatar, hairGroup, rightArm, clock;
@@ -262,7 +262,6 @@ function restoreSavedCharacter() {
     if(["sneakers","boots"].includes(saved.shoes))state.shoes=saved.shoes;
     if(["none","cap"].includes(saved.accessory))state.accessory=saved.accessory;
     if(saved.name)document.querySelector("#characterName").value=saved.name;
-    document.querySelector("#hairStyle").value=state.hairStyle;
     ["topStyle","bottomStyle","shoeStyle","accessoryStyle"].forEach((id,i)=>{const key=["top","bottom","shoes","accessory"][i];const el=document.querySelector("#"+id);if(el)el.value=state[key];});
     [["skinSwatches","skin"],["hairSwatches","hair"],["outfitSwatches","outfit"]].forEach(([id,key])=>document.querySelectorAll(`#${id} .swatch`).forEach(b=>b.classList.toggle("selected",b.dataset.color===state[key])));
     document.querySelector("#skinValue").textContent=skinNames[state.skin]||"Personalizado";
@@ -270,7 +269,6 @@ function restoreSavedCharacter() {
   } catch(error){console.warn("Não foi possível restaurar o personagem salvo.",error);}
 }
 bindSwatches("skinSwatches","skin");bindSwatches("hairSwatches","hair");bindSwatches("outfitSwatches","outfit");
-document.querySelector("#hairStyle").addEventListener("change",e=>{state.hairStyle=e.target.value;recolor();});
 for(const [id,key] of [["topStyle","top"],["bottomStyle","bottom"],["shoeStyle","shoes"],["accessoryStyle","accessory"]]){const el=document.querySelector("#"+id);if(el)el.addEventListener("change",e=>{state[key]=e.target.value;buildWardrobe();});}
 document.querySelectorAll(".category-tab").forEach(tab=>tab.addEventListener("click",()=>{
   document.querySelectorAll(".category-tab").forEach(x=>x.classList.toggle("active",x===tab));
@@ -288,7 +286,6 @@ document.querySelector("#resetCharacter").addEventListener("click",()=>{
   document.querySelector("#skinValue").textContent="Natural";document.querySelector("#characterName").value="Meu personagem";
   recolor();document.querySelector("#saveMessage").textContent="Personagem redefinido.";
 });
-document.querySelector("#waveBtn").addEventListener("click",()=>{waving=true;waveTime=0;});
 document.querySelector("#resetView").addEventListener("click",()=>{if(avatar){avatar.rotation.set(0,0,0);camera.position.set(0,2.15,7.4);camera.lookAt(0,1.55,0);}});
 document.querySelector("#saveBtn").addEventListener("click",()=>{
   const character={name:document.querySelector("#characterName").value.trim()||"Meu personagem",...state,updatedAt:new Date().toISOString()};
