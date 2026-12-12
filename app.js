@@ -320,6 +320,11 @@ async function loadModularSlot(category){
   part.name="modular-slot-"+category;
   modularAvatarRoot.add(part);modularSlots.set(category,part);renderScene();
 }
+function findFaceMesh(root,name){
+  let match=null;
+  root?.traverse(node=>{if(!match&&node.isMesh&&node.name.toLowerCase()===name.toLowerCase())match=node;});
+  return match;
+}
 async function loadModularAvatar(){
   try{
     const response=await fetch("./assets/characters/stylized-child/manifest.json",{cache:"no-cache"});
@@ -330,26 +335,7 @@ async function loadModularAvatar(){
     const previous=avatar;
     const replacement=prepareLoadedPart(loaded.scene,"base");
     replacement.name="Stylized3DCharacter";
-    // Preserve expressive facial details from the procedural fallback when the GLB base is installed.
-    const faceDetails=new THREE.Group();
-    faceDetails.name="FaceDetails";
-    const faceNames=new Set(["nose","smile","eyebrow","eye-glint","ear-inner"]);
-    previous.traverse(source=>{
-      if(!source.isMesh||!faceNames.has(source.name))return;
-      const detail=source.clone();
-      detail.geometry=source.geometry.clone();
-      const originals=Array.isArray(source.material)?source.material:[source.material];
-      const copies=originals.map(material=>material.clone());
-      detail.material=Array.isArray(source.material)?copies:copies[0];
-      const material=Array.isArray(detail.material)?detail.material[0]:detail.material;
-      if(material){
-        if(source.name==="eyebrow"){material.name="hair";material.color.set(state.hair);}
-        else if(source.name==="nose"||source.name==="ear-inner"){material.name="skin";material.color.set(state.skin);}
-        else material.name="face-detail";
-      }
-      faceDetails.add(detail);
-    });
-    replacement.add(faceDetails);
+    // The GLB base already contains eyes, brows, nose, smile and catchlights; do not duplicate them.
     replacement.traverse(node=>{
       if(!node.isMesh||!node.material)return;
       const materials=Array.isArray(node.material)?node.material:[node.material];
@@ -503,7 +489,7 @@ document.querySelectorAll(".choice-card[data-key]").forEach(card=>card.addEventL
   if(key==="hairStyle") { if(modularAvatarRoot)loadModularSlot("hair");else buildHair(); }
   else if(["glasses","hat"].includes(key)){if(modularAvatarRoot)loadModularSlot(modularCategoryForState[key]);else buildFaceAccessories();}
   else if(key==="background")applyStageBackground();
-  else if(key==="expression"){const smile=avatar.getObjectByName("smile");if(smile)smile.visible=value!=="calm";}
+  else if(key==="expression"){const smile=findFaceMesh(avatar,"smile");if(smile)smile.visible=value!=="calm";}
   else if(modularAvatarRoot&&modularCategoryForState[key])loadModularSlot(modularCategoryForState[key]);
   else buildWardrobe();
   renderScene();
@@ -514,7 +500,7 @@ document.querySelector("#resetCharacter").addEventListener("click",()=>{
   document.querySelectorAll(".choice-card[data-key]").forEach(card=>card.classList.toggle("selected",card.dataset.value===state[card.dataset.key]));
   document.querySelector("#skinValue").textContent="Natural";document.querySelector("#characterName").value="Meu personagem";
   document.querySelectorAll("#eyeSwatches .swatch").forEach(b=>b.classList.toggle("selected",b.dataset.color===state.eye));
-  const smile=avatar?.getObjectByName("smile");if(smile)smile.visible=true;
+  const smile=findFaceMesh(avatar,"smile");if(smile)smile.visible=true;
   if(modularAvatarRoot){for(const category of new Set(Object.values(modularCategoryForState)))loadModularSlot(category);updateModularColors();}
   else buildFaceAccessories();
   applyStageBackground();recolor();renderScene();document.querySelector("#saveMessage").textContent="Personagem redefinido."
