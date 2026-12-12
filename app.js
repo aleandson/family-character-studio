@@ -289,8 +289,16 @@ function prepareLoadedPart(root,category){
     const source=Array.isArray(node.material)?node.material:[node.material];
     const prepared=source.map(original=>{
       const material=original.clone();
-      if(category!=="base")material.name=category==="top"?"outfit":category==="hair"?"hair":category==="bottom"?"bottom":category==="shoes"?"shoes":"accessory";
-      if(category!=="base"&&material.color)material.color.set(color);
+      const originalName=(original.name||"").toLowerCase();
+      const isTintable=category==="top"?originalName.startsWith("top_"):
+        category==="hair"?originalName.startsWith("hair_"):
+        category==="bottom"?originalName.startsWith("bottom"):
+        category==="shoes"?originalName.startsWith("shoes"):
+        category==="accessories";
+      if(isTintable){
+        material.name=category==="top"?"outfit":category==="hair"?"hair":category==="bottom"?"bottom":category==="shoes"?"shoes":"accessory";
+        if(material.color)material.color.set(color);
+      }
       return material;
     });
     node.material=Array.isArray(node.material)?prepared:prepared[0];
