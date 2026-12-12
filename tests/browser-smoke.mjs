@@ -67,6 +67,7 @@ try {
   }));
   if (layout.document > layout.viewport + 2) throw new Error("Há rolagem horizontal no layout mobile.");
 
+  if (glbResponses.length < 10) throw new Error("Os modelos GLB modulares esperados não foram carregados. Respostas: " + JSON.stringify(glbResponses));
   const glbFailures = glbResponses.filter(item => item.status < 200 || item.status >= 300);
   if (glbFailures.length) throw new Error("Um ou mais GLBs responderam com erro HTTP.");
   const seriousErrors = errors.filter(message => !/favicon/i.test(message));
