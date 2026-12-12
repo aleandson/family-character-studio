@@ -311,7 +311,6 @@ document.querySelector("#resetCharacter").addEventListener("click",()=>{
   document.querySelectorAll("#eyeSwatches .swatch").forEach(b=>b.classList.toggle("selected",b.dataset.color===state.eye));buildFaceAccessories();applyStageBackground();
   recolor();renderScene();document.querySelector("#saveMessage").textContent="Personagem redefinido."
 });
-document.querySelector("#expandStage")?.addEventListener("click",async()=>{try{if(stage.requestFullscreen)await stage.requestFullscreen();else if(stage.webkitRequestFullscreen)stage.webkitRequestFullscreen();}catch(error){console.warn("Tela cheia indisponível neste navegador.",error);}});
 document.querySelector("#saveBtn").addEventListener("click",()=>{
   const character={name:document.querySelector("#characterName").value.trim()||"Meu personagem",...state,updatedAt:new Date().toISOString()};
   try{localStorage.setItem(savedKey,JSON.stringify(character));document.querySelector("#saveMessage").textContent="Personagem salvo neste dispositivo.";}
