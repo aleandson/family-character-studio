@@ -309,15 +309,24 @@ def build_bottom(bottom_mat, style="pants"):
         return [ring_shell("Bottom_Skirt", [
             (.58, .43, .29), (.66, .39, .27), (.82, .29, .22), (.96, .31, .23)
         ], bottom_mat)]
+
     short = style == "shorts"
-    end_y = .56 if short else .28
-    objects = []
+    objects = [
+        # A continuous hip/waist shell bridges both legs and meets the top hem.
+        # This prevents the skin pelvis from showing through between separate leg tubes.
+        ring_shell(
+            "Bottom_" + style.title() + "_Waist",
+            [(.60, .34, .245), (.70, .385, .275), (.88, .405, .285), (.995, .385, .27)],
+            bottom_mat,
+        )
+    ]
+    end_y = .53 if short else .20
     for side in (-1, 1):
         objects.append(tube_between(
             "Bottom_" + style.title() + "_Leg",
-            (side * .205, .99, 0.0),
+            (side * .205, .91, 0.0),
             (side * .205, end_y, 0.025),
-            (.175, .155, .13) if not short else (.175, .165, .145),
+            (.205, .215, .185) if not short else (.205, .19, .17),
             bottom_mat,
         ))
     return objects
