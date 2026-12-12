@@ -199,7 +199,7 @@ function recolor() {
   avatar.traverse(o=>{
     if(!o.isMesh||!o.material?.color)return;
     if(["body","shirt-panel","sleeve"].includes(o.name)) o.material.color.set(state.outfit);
-    if(["neck","head","ear","ear-inner","forearm","hand","finger","nose"].includes(o.name)) o.material.color.set(o.name==="ear-inner"?new THREE.Color(state.skin).multiplyScalar(.78):state.skin);
+    if(["body-base","neck","head","ear","ear-inner","forearm","hand","finger","nose"].includes(o.name)) o.material.color.set(o.name==="ear-inner"?new THREE.Color(state.skin).multiplyScalar(.78):state.skin);
     if(o.name==="eyebrow") o.material.color.set(state.hair);
   });
   buildHair();
