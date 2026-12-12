@@ -192,15 +192,6 @@ function applyStageBackground(){
 }
 
 const modularCategoryForState={hairStyle:"hair",top:"top",bottom:"bottom",shoes:"shoes",glasses:"glasses",hat:"hat",accessory:"accessories"};
-function disposeObject(object){
-  object.traverse(node=>{
-    if(node.geometry)node.geometry.dispose();
-    if(node.material){
-      const materials=Array.isArray(node.material)?node.material:[node.material];
-      materials.forEach(material=>material.dispose());
-    }
-  });
-}
 function roleGroup(name, role, color, build){
   const group=new THREE.Group();group.name=name;build(group);
   group.traverse(node=>{if(node.isMesh&&node.material){node.material.name=role;node.material.color.set(color);node.castShadow=true;node.receiveShadow=true;}});
