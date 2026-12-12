@@ -1,6 +1,6 @@
 # Stylized 3D CGI asset pipeline
 
-This directory contains the Blender pipeline for producing the first modular character asset set.
+This directory contains a free Blender pipeline for producing the first modular character asset set.
 
 ## Requirements
 - Blender 4.x or newer (free).
@@ -11,9 +11,10 @@ From the repository root:
 
 ```bash
 blender --background --python tools/blender/build_stylized_character.py
+python3 tools/blender/validate_assets.py
 ```
 
-The script writes GLB files under `assets/characters/stylized-child/`:
+The builder writes GLB files under `assets/characters/stylized-child/`:
 - `base.glb`: smooth child body and facial features.
 - `slots/top/*.glb`: independently replaceable upper-body clothing.
 - `slots/bottom/*.glb`: independently replaceable lower-body clothing.
@@ -27,5 +28,7 @@ The script writes GLB files under `assets/characters/stylized-child/`:
 - Clothing is designed to sit over the base body. The runtime must replace the prior slot group, never stack alternatives.
 - Keep the current procedural character as a fallback until every GLB is loaded and visually checked on a phone.
 
-## Important
-The generated meshes are a first organic stylized prototype, not final art direction. Before connecting them to the live editor, inspect silhouette, intersections, face proportions, mobile performance, and each clothing fit. Do not publish this pipeline output until those checks pass.
+## Validation boundary
+The validator checks GLB headers, JSON chunks, mesh presence, and rejects animation/skin data. It does not prove artistic quality, fit, or absence of mesh intersections. Those still require a visual inspection in Blender and the mobile app.
+
+Do not connect or publish these assets until they pass both structural and visual checks.
