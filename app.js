@@ -439,8 +439,11 @@ document.querySelector("#resetCharacter").addEventListener("click",()=>{
   document.querySelectorAll(".swatches").forEach(group=>{const key=group.id==="skinSwatches"?"skin":group.id==="hairSwatches"?"hair":"outfit";group.querySelectorAll(".swatch").forEach(b=>b.classList.toggle("selected",b.dataset.color===state[key]));});
   document.querySelectorAll(".choice-card[data-key]").forEach(card=>card.classList.toggle("selected",card.dataset.value===state[card.dataset.key]));
   document.querySelector("#skinValue").textContent="Natural";document.querySelector("#characterName").value="Meu personagem";
-  document.querySelectorAll("#eyeSwatches .swatch").forEach(b=>b.classList.toggle("selected",b.dataset.color===state.eye));buildFaceAccessories();applyStageBackground();
-  recolor();renderScene();document.querySelector("#saveMessage").textContent="Personagem redefinido."
+  document.querySelectorAll("#eyeSwatches .swatch").forEach(b=>b.classList.toggle("selected",b.dataset.color===state.eye));
+  const smile=avatar?.getObjectByName("smile");if(smile)smile.visible=true;
+  if(modularAvatarRoot){for(const category of new Set(Object.values(modularCategoryForState)))loadModularSlot(category);updateModularColors();}
+  else buildFaceAccessories();
+  applyStageBackground();recolor();renderScene();document.querySelector("#saveMessage").textContent="Personagem redefinido."
 });
 document.querySelector("#saveBtn").addEventListener("click",()=>{
   const character={name:document.querySelector("#characterName").value.trim()||"Meu personagem",...state,updatedAt:new Date().toISOString()};
