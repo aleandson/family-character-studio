@@ -41,15 +41,19 @@ try {
   const initial = await page.locator("#stage canvas").count();
   if (initial !== 1) throw new Error("Canvas 3D não foi criado corretamente.");
 
+  await page.locator('.category-tab[data-tab="top"]').click();
   for (const value of ["tee", "hoodie"]) {
     await page.locator('.choice-card[data-key="top"][data-value="' + value + '"]').click();
     await page.waitForTimeout(800);
   }
+  await page.locator('.category-tab[data-tab="bottom"]').click();
   for (const value of ["shorts", "skirt", "pants"]) {
     await page.locator('.choice-card[data-key="bottom"][data-value="' + value + '"]').click();
     await page.waitForTimeout(500);
   }
+  await page.locator('.category-tab[data-tab="glasses"]').click();
   await page.locator('.choice-card[data-key="glasses"][data-value="round"]').click();
+  await page.locator('.category-tab[data-tab="hat"]').click();
   await page.locator('.choice-card[data-key="hat"][data-value="beanie"]').click();
   await page.locator("#saveBtn").click();
   const saveMessage = await page.locator("#saveMessage").textContent();
