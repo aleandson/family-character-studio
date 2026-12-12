@@ -37,3 +37,11 @@ jobs:
           exit 1
       - name: Test app in Chromium at mobile viewport
         run: node tests/browser-smoke.mjs
+      - name: Save internal visual QA screenshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: family-character-studio-visual-qa
+          path: /tmp/family-character-studio-mobile.png
+          if-no-files-found: ignore
+          retention-days: 3
