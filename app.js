@@ -292,7 +292,7 @@ function restoreSavedCharacter() {
   } catch(error){console.warn("Não foi possível restaurar o personagem salvo.",error);}
 }
 bindSwatches("skinSwatches","skin");bindSwatches("hairSwatches","hair");bindSwatches("outfitSwatches","outfit");bindSwatches("eyeSwatches","eye");
-for(const [id,key] of [["topStyle","top"],["bottomStyle","bottom"],["shoeStyle","shoes"],["accessoryStyle","accessory"]]){const el=document.querySelector("#"+id);if(el)el.addEventListener("change",e=>{state[key]=e.target.value;buildWardrobe();});}
+for(const [id,key] of [["topStyle","top"],["bottomStyle","bottom"],["shoeStyle","shoes"],["accessoryStyle","accessory"]]){const el=document.querySelector("#"+id);if(el)el.addEventListener("change",e=>{state[key]=e.target.value;buildWardrobe();renderScene();});}
 document.querySelectorAll(".category-tab").forEach(tab=>tab.addEventListener("click",()=>{
   document.querySelectorAll(".category-tab").forEach(x=>x.classList.toggle("active",x===tab));
   document.querySelectorAll(".editor-section").forEach(panel=>panel.classList.toggle("active",panel.dataset.panel===tab.dataset.tab));
