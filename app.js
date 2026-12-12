@@ -1,4 +1,5 @@
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
+import { GLTFLoader } from "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js";
 
 const stage = document.querySelector("#stage");
 const loading = document.querySelector("#stageLoading");
@@ -7,6 +8,10 @@ const savedKey = "family-character-studio-avatar";
 const skinNames = {"#d99a72":"Natural","#f0c49b":"Claro","#a96543":"Moreno","#70432f":"Escuro","#e7b58f":"Dourado"};
 let scene, camera, renderer, avatar, hairGroup;
 let wardrobeGroup=null, lowerGroup=null, glassesGroup=null, hatGroup=null;
+let modularAvatarRoot=null, modularManifest=null;
+const modularSlots=new Map();
+const modularSlotVersions=new Map();
+const modularLoader=new GLTFLoader();
 function lathePart(name, profile, color, position, parent=avatar, materialOptions={}) {
   const points=profile.map(([r,y])=>new THREE.Vector2(r,y));
   const mesh=new THREE.Mesh(new THREE.LatheGeometry(points,64),mat(color,.62,materialOptions));
@@ -185,6 +190,82 @@ function applyStageBackground(){
   const colors={studio:"#f1efed",pink:"#f8e7ed",blue:"#e6f0f8",lavender:"#eee9fa"};
   scene.background=new THREE.Color(colors[state.background]||colors.studio);
 }
+
+const modularCategoryForState={hairStyle:"hair",top:"top",bottom:"bottom",shoes:"shoes",glasses:"glasses",hat:"hat",accessory:"accessories"};
+function disposeObject(object){
+  object.traverse(node=>{
+    if(node.geometry)node.geometry.dispose();
+    if(node.material){
+      const materials=Array.isArray(node.material)?node.material:[node.material];
+      materials.forEach(material=>material.dispose());
+    }
+  });
+}
+async function loadModularSlot(category){
+  if(!modularAvatarRoot||!modularManifest)return;
+  const value=category==="hair"?state.hairStyle:category==="top"?state.top:category==="bottom"?state.bottom:category==="shoes"?state.shoes:category==="glasses"?state.glasses:category==="hat"?state.hat:state.accessory;
+  const source=modularManifest.slots?.[category]?.[value];
+  const existing=modularSlots.get(category);
+  if(existing){modularAvatarRoot.remove(existing);disposeObject(existing);modularSlots.delete(category);}
+  if(!source)return;
+  const version=(modularSlotVersions.get(category)||0)+1;
+  modularSlotVersions.set(category,version);
+  try{
+    const gltf=await modularLoader.loadAsync(new URL(source,document.baseURI).href);
+    if(modularSlotVersions.get(category)!==version){disposeObject(gltf.scene);return;}
+    const part=new THREE.Group();
+    part.name="modular-slot-"+category;
+    part.add(gltf.scene);
+    part.traverse(node=>{
+      if(node.isMesh){node.castShadow=true;node.receiveShadow=true;}
+    });
+    modularAvatarRoot.add(part);
+    modularSlots.set(category,part);
+    renderScene();
+  }catch(error){console.warn("Peça 3D modular indisponível:",category,value,error);}
+}
+async function loadModularAvatar(){
+  try{
+    const response=await fetch("./assets/modular/manifest.json",{cache:"no-cache"});
+    if(!response.ok)return;
+    const manifest=await response.json();
+    if(!manifest.baseModel)return;
+    const gltf=await modularLoader.loadAsync(new URL(manifest.baseModel,document.baseURI).href);
+    const replacement=gltf.scene;
+    replacement.name="Stylized3DCharacter";
+    replacement.traverse(node=>{
+      if(node.isMesh){node.castShadow=true;node.receiveShadow=true;}
+    });
+    const previous=avatar;
+    scene.remove(previous);
+    avatar=replacement;
+    modularAvatarRoot=replacement;
+    modularManifest=manifest;
+    scene.add(avatar);
+    for(const category of Object.keys(modularCategoryForState))await loadModularSlot(category);
+    disposeObject(previous);
+    renderScene();
+  }catch(error){
+    modularAvatarRoot=null;
+    modularManifest=null;
+    console.warn("A base modular 3D não pôde ser carregada; mantendo a prévia atual.",error);
+  }
+}
+function updateModularColors(){
+  if(!modularAvatarRoot)return;
+  modularAvatarRoot.traverse(node=>{
+    if(!node.isMesh||!node.material)return;
+    const materials=Array.isArray(node.material)?node.material:[node.material];
+    for(const material of materials){
+      const role=(material.name||"").toLowerCase();
+      if(role.includes("skin"))material.color?.set(state.skin);
+      else if(role.includes("hair"))material.color?.set(state.hair);
+      else if(role.includes("outfit")||role.includes("clothing"))material.color?.set(state.outfit);
+      else if(role.includes("eye"))material.color?.set(state.eye);
+    }
+  });
+}
+
 function makeAvatar() {
   avatar=new THREE.Group(); scene.add(avatar);
   const skin=state.skin, outfit=state.outfit;
@@ -228,6 +309,7 @@ function makeAvatar() {
 }
 function recolor() {
   if(!avatar)return;
+  if(modularAvatarRoot){updateModularColors();applyStageBackground();renderScene();return;}
   avatar.traverse(o=>{
     if(!o.isMesh||!o.material?.color)return;
     if(["body","shirt-panel","sleeve"].includes(o.name)) o.material.color.set(state.outfit);
@@ -258,6 +340,7 @@ function init() {
   const rim=new THREE.DirectionalLight("#b6a8ff",2.15); rim.position.set(3,3,-3); scene.add(rim);
   const front=new THREE.DirectionalLight("#ffffff",.55); front.position.set(0,1,6); scene.add(front);
   makeAvatar(); applyStageBackground(); loading.hidden=true;
+  loadModularAvatar();
 
   const resize=new ResizeObserver(()=>{if(!stage.clientWidth||!stage.clientHeight)return;camera.aspect=stage.clientWidth/stage.clientHeight;camera.updateProjectionMatrix();renderer.setSize(stage.clientWidth,stage.clientHeight);});
   resize.observe(stage); renderScene();
@@ -292,7 +375,7 @@ function restoreSavedCharacter() {
   } catch(error){console.warn("Não foi possível restaurar o personagem salvo.",error);}
 }
 bindSwatches("skinSwatches","skin");bindSwatches("hairSwatches","hair");bindSwatches("outfitSwatches","outfit");bindSwatches("eyeSwatches","eye");
-for(const [id,key] of [["topStyle","top"],["bottomStyle","bottom"],["shoeStyle","shoes"],["accessoryStyle","accessory"]]){const el=document.querySelector("#"+id);if(el)el.addEventListener("change",e=>{state[key]=e.target.value;buildWardrobe();renderScene();});}
+for(const [id,key] of [["topStyle","top"],["bottomStyle","bottom"],["shoeStyle","shoes"],["accessoryStyle","accessory"]]){const el=document.querySelector("#"+id);if(el)el.addEventListener("change",e=>{state[key]=e.target.value;if(modularAvatarRoot&&modularCategoryForState[key])loadModularSlot(modularCategoryForState[key]);else buildWardrobe();renderScene();});}
 document.querySelectorAll(".category-tab").forEach(tab=>tab.addEventListener("click",()=>{
   document.querySelectorAll(".category-tab").forEach(x=>x.classList.toggle("active",x===tab));
   document.querySelectorAll(".editor-section").forEach(panel=>panel.classList.toggle("active",panel.dataset.panel===tab.dataset.tab));
@@ -300,7 +383,12 @@ document.querySelectorAll(".category-tab").forEach(tab=>tab.addEventListener("cl
 document.querySelectorAll(".choice-card[data-key]").forEach(card=>card.addEventListener("click",()=>{
   const key=card.dataset.key,value=card.dataset.value;state[key]=value;
   document.querySelectorAll(`.choice-card[data-key="${key}"]`).forEach(x=>x.classList.toggle("selected",x===card));
-  if(key==="hairStyle")buildHair();else if(["glasses","hat"].includes(key))buildFaceAccessories();else if(key==="background")applyStageBackground();else if(key==="expression"){const smile=avatar.getObjectByName("smile");if(smile)smile.visible=value!=="calm";}else buildWardrobe();
+  if(key==="hairStyle") { if(modularAvatarRoot)loadModularSlot("hair");else buildHair(); }
+  else if(["glasses","hat"].includes(key)){if(modularAvatarRoot)loadModularSlot(modularCategoryForState[key]);else buildFaceAccessories();}
+  else if(key==="background")applyStageBackground();
+  else if(key==="expression"){const smile=avatar.getObjectByName("smile");if(smile)smile.visible=value!=="calm";}
+  else if(modularAvatarRoot&&modularCategoryForState[key])loadModularSlot(modularCategoryForState[key]);
+  else buildWardrobe();
   renderScene();
 }));
 document.querySelector("#resetCharacter").addEventListener("click",()=>{
