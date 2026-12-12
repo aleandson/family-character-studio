@@ -328,6 +328,9 @@ document.querySelector("#resetCharacter").addEventListener("click",()=>{
   recolor();document.querySelector("#saveMessage").textContent="Personagem redefinido.";
 });
 document.querySelector("#resetView").addEventListener("click",()=>{if(avatar){avatar.rotation.set(0,0,0);camera.position.set(0,2.15,7.4);camera.lookAt(0,1.55,0);}});
+document.querySelector("#rotateAvatar")?.addEventListener("click",()=>{if(!avatar)return;avatar.rotation.y+=Math.PI/2;});
+document.querySelector("#animateAvatar")?.addEventListener("click",()=>{if(!avatar)return;waving=true;waveTime=0;state.pose="wave";document.querySelectorAll(".choice-card[data-key=\"pose\"]").forEach(x=>x.classList.toggle("selected",x.dataset.value==="wave"));});
+document.querySelector("#expandStage")?.addEventListener("click",async()=>{try{if(stage.requestFullscreen)await stage.requestFullscreen();else if(stage.webkitRequestFullscreen)stage.webkitRequestFullscreen();}catch(error){console.warn("Tela cheia indisponível neste navegador.",error);}});
 document.querySelector("#saveBtn").addEventListener("click",()=>{
   const character={name:document.querySelector("#characterName").value.trim()||"Meu personagem",...state,updatedAt:new Date().toISOString()};
   try{localStorage.setItem(savedKey,JSON.stringify(character));document.querySelector("#saveMessage").textContent="Personagem salvo neste dispositivo.";}

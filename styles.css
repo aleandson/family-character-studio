@@ -4,3 +4,21 @@
 @media(max-width:380px){.app-shell{padding-left:10px;padding-right:10px}.topbar{margin:0 -10px}.stage{height:320px}.editor-panel{padding:13px}.choice-grid{gap:7px}.choice-card{min-height:92px}.category-tab{padding:12px 10px 10px;font-size:10px}}
 
 .choice-art svg{width:100%;height:100%;max-width:78px;display:block}.hair-thumb{height:66px;background:linear-gradient(145deg,#f4f0ed,#fff)}.garment-art{height:68px}.garment-art svg{width:100%;height:100%;max-width:76px}.choice-card:focus-visible,.category-tab:focus-visible{outline:3px solid #d87998;outline-offset:2px}
+
+/* Stage controls and compact touch-first editor */
+.stage{isolation:isolate}
+.stage-tools{position:absolute;z-index:3;right:12px;top:14%;display:flex;flex-direction:column;gap:10px}
+.stage-tools button{width:64px;min-height:64px;border:1px solid #ffffffb8;border-radius:22px;background:#ffffffdf;color:#242333;box-shadow:0 5px 18px #25213a18;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:25px;font-weight:700;backdrop-filter:blur(12px);cursor:pointer}
+.stage-tools button span{font-size:10px;font-weight:750}
+.category-tabs{position:sticky;top:58px;z-index:4;gap:7px;padding:7px;border:0;border-radius:15px;background:#fffE;box-shadow:0 5px 20px #30272a0b;scroll-snap-type:x proximity}
+.category-tab{border:0;border-radius:12px;padding:12px 14px;background:#f6f4f5;font-size:12px;scroll-snap-align:start}
+.category-tab.active{background:#df7897;color:#fff;border:0;box-shadow:0 4px 12px #df789744}
+.editor-panel{border-radius:18px;box-shadow:0 8px 24px #30272a0c}
+.choice-card{min-height:112px;border-radius:15px;background:linear-gradient(145deg,#f7f5f6,#eeecef);font-size:12px}
+.choice-card.selected{border:2px solid #df3f91;background:#fff7fb;box-shadow:0 0 0 3px #df3f9117}
+.choice-art{height:66px;border-radius:11px;background:linear-gradient(145deg,#f1eef2,#fff)}
+.swatch{width:36px;height:36px}
+.primary-btn{background:linear-gradient(110deg,#ed3997,#c91b83);border-color:#c91b83;box-shadow:0 5px 14px #c91b8330}
+@media(max-width:480px){.stage{height:clamp(340px,49vh,430px)}.stage-tools{right:9px;gap:8px}.stage-tools button{width:56px;min-height:56px;border-radius:19px}.category-tabs{margin:10px 0;top:58px}.editor-panel{padding:14px}.choice-grid{gap:9px}}
+@media(max-width:360px){.stage-tools button{width:50px;min-height:50px}.stage-tools button span{font-size:9px}.category-tab{padding:11px 12px}}
+.stage:fullscreen{height:100vh!important;width:100vw!important;border-radius:0}
