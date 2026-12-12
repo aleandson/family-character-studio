@@ -1,27 +1,54 @@
 {
-  "version": 1,
-  "format": "glTF 2.0",
-  "baseModel": null,
+  "version": 2,
+  "format": "Three.js procedural modular mesh groups",
+  "baseModel": "procedural",
   "slots": {
-    "hair": {},
-    "top": {},
-    "bottom": {},
-    "shoes": {},
-    "glasses": {},
-    "hat": {},
-    "accessories": {}
+    "hair": {
+      "short": "procedural",
+      "long": "procedural",
+      "curly": "procedural",
+      "spiky": "procedural",
+      "braids": "procedural",
+      "ponytail": "procedural",
+      "none": "procedural"
+    },
+    "top": {
+      "hoodie": "procedural",
+      "jacket": "procedural",
+      "shirt": "procedural",
+      "tee": "procedural",
+      "dress": "procedural",
+      "sweater": "procedural"
+    },
+    "bottom": {
+      "pants": "procedural",
+      "shorts": "procedural",
+      "skirt": "procedural"
+    },
+    "shoes": {
+      "sneakers": "procedural",
+      "boots": "procedural",
+      "sandals": "procedural"
+    },
+    "glasses": {
+      "none": "procedural",
+      "round": "procedural",
+      "classic": "procedural"
+    },
+    "hat": {
+      "none": "procedural",
+      "cap": "procedural",
+      "beanie": "procedural"
+    },
+    "accessories": {
+      "none": "procedural",
+      "cap": "procedural"
+    }
   },
   "requirements": {
     "staticOnly": true,
-    "coordinateSpace": "All GLB parts must use the same character origin, scale, and orientation as baseModel.",
-    "modularity": "Each slot value points to an independent GLB mesh/group. Replacing a slot removes the previous part.",
-    "materialRoles": [
-      "skin",
-      "hair",
-      "outfit",
-      "clothing",
-      "eye"
-    ],
-    "noAnimations": true
+    "modularity": "Each category is a separately replaceable Three.js mesh group.",
+    "noAnimations": true,
+    "mobileOptimized": true
   }
 }
