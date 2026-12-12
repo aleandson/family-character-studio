@@ -76,7 +76,7 @@ try {
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.waitForTimeout(300);
   await page.locator("#stage").screenshot({ path: "/tmp/family-character-studio-mobile.png" });
-  console.log(JSON.stringify({ result: "PASS", viewport: "393x873", canvas: initial, glbResponses, layout, saveMessage, screenshot: "/tmp/family-character-studio-mobile.png" }, null, 2));
+  console.log(JSON.stringify({ result: "PASS", viewport: "393x873", canvas: initial, glbResponses, layout, saveMessage, screenshot: "/tmp/family-character-studio-mobile.png", visualTarget: "stage-only" }, null, 2));
 } finally {
   await browser.close();
 }
