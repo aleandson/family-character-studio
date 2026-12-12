@@ -20,7 +20,18 @@ try {
 
   const response = await page.goto("http://127.0.0.1:4173/", { waitUntil: "networkidle", timeout: 60000 });
   if (!response?.ok()) throw new Error("Página inicial não respondeu com sucesso.");
-  await page.waitForSelector("#stage canvas", { timeout: 30000 });
+  try {
+    await page.waitForSelector("#stage canvas", { timeout: 15000 });
+  } catch (error) {
+    const diagnostics = await page.evaluate(() => ({
+      title: document.title,
+      stageExists: !!document.querySelector("#stage"),
+      stageHtml: document.querySelector("#stage")?.innerHTML?.slice(0, 1200),
+      loadingText: document.querySelector("#stageLoading")?.textContent,
+      scripts: [...document.scripts].map(script => script.src || script.textContent?.slice(0, 160))
+    }));
+    throw new Error("Canvas 3D ausente. Diagnóstico: " + JSON.stringify({ diagnostics, errors, failed }) + " | " + error.message);
+  }
   await page.waitForFunction(() => {
     const canvas = document.querySelector("#stage canvas");
     return canvas && canvas.width > 0 && canvas.height > 0;
