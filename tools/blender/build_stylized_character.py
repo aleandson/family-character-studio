@@ -5,7 +5,7 @@ from mathutils import Vector
 
 # Family Character Studio — free Blender asset pipeline.
 # Run: blender --background --python tools/blender/build_stylized_character.py
-# Output: public/assets/characters/stylized-child/
+# Output: assets/characters/stylized-child/
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "assets", "characters", "stylized-child"))
 SKIN = (0.72, 0.40, 0.25, 1.0)
