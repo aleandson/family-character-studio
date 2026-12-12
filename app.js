@@ -344,7 +344,7 @@ async function loadModularAvatar(){
         if(name.includes("skin")&&material.color)material.color.set(state.skin);
       });
     });
-    scene.remove(previous);avatar=replacement;modularAvatarRoot=replacement;modularManifest=manifest;scene.add(avatar);
+    scene.remove(previous);avatar=replacement;modularAvatarRoot=replacement;modularManifest=manifest;scene.add(avatar);applyAgeProfile();
     for(const category of new Set(Object.values(modularCategoryForState)))await loadModularSlot(category);
     disposeObject(previous);renderScene();
   }catch(error){
@@ -442,7 +442,7 @@ function init() {
   const fill=new THREE.DirectionalLight("#d9d3ff",1.55); fill.position.set(3,2,4); scene.add(fill);
   const rim=new THREE.DirectionalLight("#b6a8ff",2.15); rim.position.set(3,3,-3); scene.add(rim);
   const front=new THREE.DirectionalLight("#ffffff",.55); front.position.set(0,1,6); scene.add(front);
-  makeAvatar(); applyStageBackground(); loading.hidden=true;
+  makeAvatar(); applyAgeProfile(); applyStageBackground(); loading.hidden=true;
   loadModularAvatar();
 
   const resize=new ResizeObserver(()=>{if(!stage.clientWidth||!stage.clientHeight)return;camera.aspect=stage.clientWidth/stage.clientHeight;camera.updateProjectionMatrix();renderer.setSize(stage.clientWidth,stage.clientHeight);});
