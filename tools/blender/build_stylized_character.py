@@ -192,6 +192,7 @@ def build_base(skin):
     highlight = material("EyeCatchlight", (1.0, 1.0, 1.0, 1.0), .12)
     blush = material("SoftBlush", (.88, .34, .34, 1.0), .72)
     lip = material("WarmMouth", (.43, .12, .12, 1.0), .55)
+    brow = material("EyebrowHair", HAIR, .48)
 
     parts = []
     # Rounded head, soft jaw, ears and neck.
@@ -236,7 +237,7 @@ def build_base(skin):
         parts.append(uv_mesh("Pupil", (x + .01, 2.395, .523), (.034, .052, .016), pupil, 32, 24))
         parts.append(uv_mesh("EyeCatchlight", (x - .012, 2.438, .538), (.018, .024, .009), highlight, 20, 16))
         parts.append(curved_detail("Eyebrow", [(x - .085, 2.59, .455), (x, 2.625, .478),
-                                                (x + .085, 2.59, .455)], .018, skin))
+                                                (x + .085, 2.59, .455)], .018, brow))
         parts.append(uv_mesh("CheekBlush", (side * .305, 2.205, .394), (.085, .045, .018), blush, 32, 24))
 
     # Small sculpted nose and a subtle curved smile, not a flat decal.
