@@ -12,6 +12,19 @@
 <div class="app-shell">
 <header class="topbar"><a class="back-link" href="./" aria-label="Voltar">‹</a><strong>Editor de Personagem 3D</strong><span class="top-actions"><button class="top-icon" aria-label="Informações">ⓘ</button><button class="top-icon" id="installBtn" hidden>⋯</button></span></header>
 <main>
+<section class="profile-picker" aria-label="Escolha a faixa etária e apresentação">
+  <div class="profile-heading"><strong>Escolha seu personagem</strong><span>Selecione a idade e o estilo inicial</span></div>
+  <div class="age-options" role="group" aria-label="Faixa etária">
+    <button class="profile-option active" type="button" data-age="child">Criança</button>
+    <button class="profile-option" type="button" data-age="teen">Adolescente</button>
+    <button class="profile-option" type="button" data-age="young">Jovem</button>
+    <button class="profile-option" type="button" data-age="adult">Adulto</button>
+  </div>
+  <div class="gender-options" role="group" aria-label="Apresentação do personagem">
+    <button class="gender-option active" type="button" data-gender="masculino">Masculino</button>
+    <button class="gender-option" type="button" data-gender="feminino">Feminino</button>
+  </div>
+</section>
 <section class="stage-wrap" aria-label="Prévia do personagem">
 <div id="stage" class="stage"><div class="stage-loading" id="stageLoading">Preparando seu personagem…</div></div>
 <div class="stage-foot"><span>Pré-visualização estática • as alterações aparecem aqui</span></div>
