@@ -77,7 +77,7 @@ try {
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.waitForTimeout(300);
   await page.locator("#stage").screenshot({ path: "/tmp/family-character-studio-mobile.png" });
-  console.log(JSON.stringify({ result: "PASS", viewport: "393x873", canvas: initial, glbResponses, layout, saveMessage, screenshot: "/tmp/family-character-studio-mobile.png", visualTarget: "stage-only-pants-mesh-v2" }, null, 2));
+  console.log(JSON.stringify({ result: "PASS", viewport: "393x873", canvas: initial, glbResponses, layout, saveMessage, screenshot: "/tmp/family-character-studio-mobile.png", visualTarget: "continuous-waist-and-fuller-trouser-mesh-v3" }, null, 2));
 } finally {
   await browser.close();
 }
