@@ -6,8 +6,8 @@ Aplicativo web instalável (PWA), independente do FAMILY ENGLISH.
 - Interface mobile-first.
 - Personagem 3D procedural original, sem imagens geradas por IA.
 - Personalização manual de pele, cabelo e roupa.
-- Rotação por toque/arraste e zoom por pinça.
-- Animação simples de aceno.
+- Pré-visualização 3D estática, sem animações, piscadas ou movimentos automáticos.
+- Troca manual de cabelo, cores, roupas e acessórios.
 - Salvamento local e restauração automática neste dispositivo.
 - PWA com ícones PNG 192/512, ícone Apple Touch e cache do app shell e do motor 3D.
 
