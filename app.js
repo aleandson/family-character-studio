@@ -1,4 +1,6 @@
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
+import { GLTFLoader } from "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js";
+const gltfLoader = new GLTFLoader();
 
 const stage = document.querySelector("#stage");
 const loading = document.querySelector("#stageLoading");
@@ -272,27 +274,74 @@ function makeProceduralSlot(category,value){
 function disposeObject(object){
   object.traverse(node=>{if(node.geometry)node.geometry.dispose();if(node.material){const materials=Array.isArray(node.material)?node.material:[node.material];materials.forEach(material=>material.dispose());}});
 }
+function stateValueForCategory(category){
+  return category==="hair"?state.hairStyle:category==="top"?state.top:category==="bottom"?state.bottom:category==="shoes"?state.shoes:category==="glasses"?state.glasses:category==="hat"?state.hat:state.accessory;
+}
+function colorForCategory(category){
+  return category==="hair"?state.hair:category==="top"?state.outfit:category==="bottom"?"#526c9c":category==="shoes"?"#f5f0ff":"#403b4a";
+}
+function prepareLoadedPart(root,category){
+  const color=colorForCategory(category);
+  root.traverse(node=>{
+    if(!node.isMesh)return;
+    node.castShadow=true;node.receiveShadow=true;
+    const source=Array.isArray(node.material)?node.material:[node.material];
+    const prepared=source.map(original=>{
+      const material=original.clone();
+      material.name=category==="top"?"outfit":category==="hair"?"hair":category==="bottom"?"bottom":category==="shoes"?"shoes":"accessory";
+      if(material.color)material.color.set(color);
+      return material;
+    });
+    node.material=Array.isArray(node.material)?prepared:prepared[0];
+  });
+  return root;
+}
 async function loadModularSlot(category){
   if(!modularAvatarRoot)return;
-  const value=category==="hair"?state.hairStyle:category==="top"?state.top:category==="bottom"?state.bottom:category==="shoes"?state.shoes:category==="glasses"?state.glasses:category==="hat"?state.hat:state.accessory;
+  const value=stateValueForCategory(category);
   const existing=modularSlots.get(category);
   if(existing){modularAvatarRoot.remove(existing);disposeObject(existing);modularSlots.delete(category);}
-  const part=makeProceduralSlot(category,value);
+  const assetPath=modularManifest?.slots?.[category]?.[value];
+  let part;
+  try{
+    if(assetPath){
+      const loaded=await gltfLoader.loadAsync("./assets/characters/stylized-child/"+assetPath);
+      part=prepareLoadedPart(loaded.scene,category);
+    }else{
+      part=makeProceduralSlot(category,value);
+    }
+  }catch(error){
+    console.warn("Peça 3D não carregou; usando alternativa local:",category,value,error);
+    part=makeProceduralSlot(category,value);
+  }
   part.name="modular-slot-"+category;
   modularAvatarRoot.add(part);modularSlots.set(category,part);renderScene();
 }
 async function loadModularAvatar(){
   try{
-    const response=await fetch("./assets/modular/manifest.json",{cache:"no-cache"});
-    if(!response.ok)return;
+    const response=await fetch("./assets/characters/stylized-child/manifest.json",{cache:"no-cache"});
+    if(!response.ok)throw new Error("Manifesto 3D não encontrado.");
     const manifest=await response.json();
-    if(manifest.baseModel!=="procedural")return;
+    if(!manifest.staticOnly||!manifest.base)throw new Error("Manifesto 3D incompatível.");
+    const loaded=await gltfLoader.loadAsync("./assets/characters/stylized-child/"+manifest.base);
     const previous=avatar;
-    const replacement=makeStylizedBase();
+    const replacement=prepareLoadedPart(loaded.scene,"base");
+    replacement.name="Stylized3DCharacter";
+    replacement.traverse(node=>{
+      if(!node.isMesh||!node.material)return;
+      const materials=Array.isArray(node.material)?node.material:[node.material];
+      materials.forEach(material=>{
+        const name=(material.name||"").toLowerCase();
+        if(name.includes("skin")&&material.color)material.color.set(state.skin);
+      });
+    });
     scene.remove(previous);avatar=replacement;modularAvatarRoot=replacement;modularManifest=manifest;scene.add(avatar);
     for(const category of new Set(Object.values(modularCategoryForState)))await loadModularSlot(category);
     disposeObject(previous);renderScene();
-  }catch(error){modularAvatarRoot=null;modularManifest=null;console.warn("A base modular 3D não pôde ser carregada; mantendo a prévia atual.",error);}
+  }catch(error){
+    modularAvatarRoot=null;modularManifest=null;
+    console.warn("A base 3D modular não pôde ser carregada; mantendo a prévia anterior.",error);
+  }
 }
 function updateModularColors(){
   if(!modularAvatarRoot)return;
