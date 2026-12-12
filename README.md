@@ -19,3 +19,7 @@ Aplicativo web instalável (PWA), independente do FAMILY ENGLISH.
 
 ## Publicação
 Projeto configurado para publicar automaticamente pela integração GitHub + Cloudflare Pages na branch `main`.
+
+
+## Editor modular estático
+A prévia agora utiliza grupos de malhas 3D substituíveis por categoria (cabelo, parte superior, parte inferior, calçados e acessórios), sem clips de animação. O manifesto `assets/modular/manifest.json` identifica a base procedural e os slots disponíveis. O carregamento preserva o modo offline com atualização do cache do service worker.
