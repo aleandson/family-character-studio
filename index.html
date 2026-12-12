@@ -11,6 +11,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="stylesheet" href="./styles.css">
+  <script type="importmap">
+    {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+  </script>
   <title>Family Character Studio</title>
 </head>
 <body>
@@ -18,24 +21,25 @@
     <header class="topbar">
       <a class="brand" href="./" aria-label="Family Character Studio">
         <span class="brand-mark">FC</span>
-        <span><strong>Family Character</strong><small>STUDIO</small></span>
+        <span><strong>FAMILY CHARACTER</strong><small>STUDIO</small></span>
       </a>
       <button id="installBtn" class="install-btn" hidden>Instalar app</button>
     </header>
     <main>
       <section class="intro">
-        <p class="eyebrow">SEU PERSONAGEM. SUA IDENTIDADE.</p>
-        <h1>Vamos criar<br><span>quem você é?</span></h1>
-        <p class="intro-copy">Monte seu personagem em um universo 3D estilizado e cheio de personalidade.</p>
+        <p class="eyebrow">STYLIZED 3D CGI</p>
+        <h1>Crie um personagem<br><span>com a sua personalidade.</span></h1>
+        <p class="intro-copy">Um estúdio 3D para montar, personalizar e dar vida ao seu personagem.</p>
       </section>
       <section class="workspace" aria-label="Editor de personagem">
         <div class="stage-wrap">
           <div class="stage-head">
-            <div><span class="live-dot"></span><span id="stageStatus">EDITOR 3D</span></div>
+            <div><span class="live-dot"></span><span id="stageStatus">ESTÚDIO 3D</span></div>
             <button id="resetView" class="icon-btn" aria-label="Reiniciar visualização" title="Reiniciar visualização">↻</button>
           </div>
           <div id="stage" class="stage">
-            <div class="stage-loading" id="stageLoading">Preparando seu estúdio 3D…</div>
+            <div class="stage-loading" id="stageLoading">Carregando personagem 3D…</div>
+            <div class="stage-error" id="stageError" hidden>Não foi possível carregar o personagem. Verifique sua conexão e tente novamente.</div>
           </div>
           <div class="stage-foot"><span>Arraste para girar</span><span>•</span><span>Pinça para aproximar</span></div>
         </div>
@@ -47,42 +51,35 @@
           <label class="field-label" for="characterName">Nome do personagem</label>
           <input id="characterName" class="text-input" maxlength="24" value="Meu personagem" placeholder="Digite um nome">
           <div class="control-group">
-            <div class="control-heading"><label for="skinColor">Tom de pele</label><span id="skinValue" class="color-value">Natural</span></div>
-            <div class="swatches" id="skinSwatches">
-              <button class="swatch selected" data-color="#d99a72" style="--swatch:#d99a72" aria-label="Pele clara média"></button>
-              <button class="swatch" data-color="#f0c49b" style="--swatch:#f0c49b" aria-label="Pele clara"></button>
-              <button class="swatch" data-color="#a96543" style="--swatch:#a96543" aria-label="Pele morena"></button>
-              <button class="swatch" data-color="#70432f" style="--swatch:#70432f" aria-label="Pele escura"></button>
-              <button class="swatch" data-color="#e7b58f" style="--swatch:#e7b58f" aria-label="Pele dourada"></button>
-            </div>
-          </div>
-          <div class="control-group">
-            <div class="control-heading"><label for="hairStyle">Cabelo</label></div>
-            <select id="hairStyle" class="select-input">
-              <option value="short">Curto</option><option value="curly">Cacheado</option>
-              <option value="long">Comprido</option><option value="spiky">Despojado</option>
-              <option value="none">Sem cabelo</option>
+            <div class="control-heading"><label for="characterType">Modelo base</label></div>
+            <select id="characterType" class="select-input">
+              <option value="male">Masculino</option>
+              <option value="female">Feminino</option>
             </select>
           </div>
           <div class="control-group">
-            <div class="control-heading"><label for="hairColor">Cor do cabelo</label></div>
+            <div class="control-heading"><label>Cor do cabelo</label><span id="hairValue" class="color-value">Castanho</span></div>
             <div class="swatches" id="hairSwatches">
-              <button class="swatch selected" data-color="#38251f" style="--swatch:#38251f" aria-label="Castanho escuro"></button>
+              <button class="swatch selected" data-color="#ffffff" style="--swatch:#ffffff" aria-label="Original"></button>
+              <button class="swatch" data-color="#3b241b" style="--swatch:#3b241b" aria-label="Castanho"></button>
               <button class="swatch" data-color="#171717" style="--swatch:#171717" aria-label="Preto"></button>
-              <button class="swatch" data-color="#b9783e" style="--swatch:#b9783e" aria-label="Ruivo"></button>
-              <button class="swatch" data-color="#e4c16d" style="--swatch:#e4c16d" aria-label="Loiro"></button>
-              <button class="swatch" data-color="#7b70c8" style="--swatch:#7b70c8" aria-label="Roxo fantasia"></button>
+              <button class="swatch" data-color="#c88a43" style="--swatch:#c88a43" aria-label="Loiro"></button>
+              <button class="swatch" data-color="#a84f42" style="--swatch:#a84f42" aria-label="Ruivo"></button>
+              <button class="swatch" data-color="#7565c9" style="--swatch:#7565c9" aria-label="Roxo"></button>
             </div>
           </div>
           <div class="control-group">
-            <div class="control-heading"><label for="outfitColor">Roupa</label></div>
-            <div class="swatches" id="outfitSwatches">
-              <button class="swatch selected" data-color="#6557d9" style="--swatch:#6557d9" aria-label="Roxo"></button>
-              <button class="swatch" data-color="#1d9b91" style="--swatch:#1d9b91" aria-label="Verde-água"></button>
-              <button class="swatch" data-color="#e46c58" style="--swatch:#e46c58" aria-label="Coral"></button>
-              <button class="swatch" data-color="#3677bd" style="--swatch:#3677bd" aria-label="Azul"></button>
-              <button class="swatch" data-color="#e2ad39" style="--swatch:#e2ad39" aria-label="Amarelo"></button>
+            <div class="control-heading"><label>Cor dos olhos</label></div>
+            <div class="swatches" id="eyeSwatches">
+              <button class="swatch selected" data-color="#ffffff" style="--swatch:#ffffff" aria-label="Original"></button>
+              <button class="swatch" data-color="#4c83b8" style="--swatch:#4c83b8" aria-label="Azul"></button>
+              <button class="swatch" data-color="#4e875a" style="--swatch:#4e875a" aria-label="Verde"></button>
+              <button class="swatch" data-color="#8a5a34" style="--swatch:#8a5a34" aria-label="Castanho"></button>
             </div>
+          </div>
+          <div class="control-group">
+            <div class="control-heading"><label for="heightRange">Altura do personagem</label><span id="heightValue" class="color-value">100%</span></div>
+            <input id="heightRange" class="range-input" type="range" min="85" max="115" value="100">
           </div>
           <div class="action-row">
             <button id="waveBtn" class="secondary-btn">✦ Fazer acenar</button>
@@ -91,19 +88,19 @@
           <p id="saveMessage" class="save-message" role="status" aria-live="polite"></p>
           <div class="future-features">
             <span>Próximas etapas</span>
-            <p>Criação por fotografia · Expressões faciais · Roupas e acessórios · Exportação GLB</p>
+            <p>Tom de pele independente · Rosto e expressões · Roupas e acessórios · Criação por foto · Exportação GLB</p>
           </div>
         </div>
       </section>
       <section class="start-options">
         <div class="option-card active-option">
           <span class="option-icon">✦</span>
-          <div><strong>Criação manual</strong><small>Personalize seu personagem agora.</small></div>
+          <div><strong>Criação manual</strong><small>Personalize seu personagem no estúdio 3D.</small></div>
           <span class="option-state">Disponível</span>
         </div>
         <div class="option-card">
           <span class="option-icon">◎</span>
-          <div><strong>Criar usando uma foto</strong><small>Conversão inteligente será adicionada em uma próxima etapa.</small></div>
+          <div><strong>Criar usando uma foto</strong><small>A conversão de foto será desenvolvida em outra etapa.</small></div>
           <span class="option-state coming">Em breve</span>
         </div>
       </section>
