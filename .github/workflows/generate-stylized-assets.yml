@@ -43,6 +43,8 @@ jobs:
           git add assets/characters/stylized-child/*.glb assets/characters/stylized-child/slots/**/*.glb
           if ! git diff --cached --quiet; then
             git commit -m "Add generated static stylized character GLBs"
+            git fetch origin work/stylized3d-pipeline
+            git rebase origin/work/stylized3d-pipeline
             git push origin HEAD:work/stylized3d-pipeline
           fi
 
