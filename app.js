@@ -67,13 +67,17 @@ function render(){
  <path d="M120 421Q111 442 128 450Q145 452 148 430M280 421Q289 442 272 450Q255 452 252 430" fill="none" stroke="${safeColor(state.skin)}" stroke-width="20" stroke-linecap="round"/>
  <g transform="${headTransform}">
  <path d="M122 164Q115 104 157 83Q202 54 248 80Q288 105 279 171L272 221Q263 283 204 294Q145 286 132 222Z" fill="url(#skinShade)" stroke="#8a594b" stroke-opacity=".12" stroke-width="3"/>
+ <ellipse cx="122" cy="202" rx="13" ry="22" fill="${safeColor(state.skin)}"/><ellipse cx="280" cy="202" rx="13" ry="22" fill="${safeColor(state.skin)}"/>
  <path d="M127 176Q111 158 119 139Q103 119 126 103Q137 71 174 73Q203 52 236 73Q280 71 286 119Q299 148 278 178Q271 144 247 135Q203 157 151 139Z" fill="${state.hair}" opacity="0"/>
  ${hair}
  <path d="M147 187Q169 169 188 187M214 187Q235 169 255 187" fill="none" stroke="${state.hair}" stroke-width="8" stroke-linecap="round"/>
+ <g transform="translate(200 198) scale(${eyeScale}) translate(-200 -198)">
  <ellipse cx="172" cy="198" rx="17" ry="22" fill="#fff"/><ellipse cx="228" cy="198" rx="17" ry="22" fill="#fff"/>
  <ellipse cx="174" cy="201" rx="10" ry="14" fill="${safeColor(state.eye)}"/><ellipse cx="226" cy="201" rx="10" ry="14" fill="${safeColor(state.eye)}"/>
  <ellipse cx="176" cy="202" rx="5" ry="9" fill="#201c24"/><ellipse cx="224" cy="202" rx="5" ry="9" fill="#201c24"/>
  <circle cx="178" cy="194" r="4" fill="#fff"/><circle cx="226" cy="194" r="4" fill="#fff"/>
+ ${lashes}
+ </g>
  <path d="M200 203Q188 220 200 223Q209 223 211 216" fill="none" stroke="${noseColor}" stroke-width="4" stroke-linecap="round"/>
  <path d="${expression}" fill="none" stroke="#8c4d54" stroke-width="5" stroke-linecap="round"/>
  <ellipse cx="148" cy="222" rx="14" ry="7" fill="${cheekColor}" opacity=".34"/><ellipse cx="252" cy="222" rx="14" ry="7" fill="#e98b86" opacity=".34"/>
@@ -105,7 +109,7 @@ function restore(){
 }
 bindSwatches("skinSwatches","skin");bindSwatches("hairSwatches","hair");bindSwatches("outfitSwatches","outfit");bindSwatches("eyeSwatches","eye");
 document.querySelectorAll("[data-age]").forEach(button=>button.addEventListener("click",()=>{state.ageGroup=button.dataset.age;document.querySelectorAll("[data-age]").forEach(b=>b.classList.toggle("active",b===button));render();}));
-document.querySelectorAll("[data-gender]").forEach(button=>button.addEventListener("click",()=>{state.gender=button.dataset.gender;document.querySelectorAll("[data-gender]").forEach(b=>b.classList.toggle("active",b===button));state.hairStyle=state.gender==="feminino"?"long":"short";state.top=state.gender==="feminino"?"tee":"hoodie";document.querySelectorAll(".choice-card[data-key]").forEach(c=>c.classList.toggle("selected",c.dataset.value===state[c.dataset.key]));render();}));
+document.querySelectorAll("[data-gender]").forEach(button=>button.addEventListener("click",()=>{state.gender=button.dataset.gender;document.querySelectorAll("[data-gender]").forEach(b=>b.classList.toggle("active",b===button));render();}));
 document.querySelectorAll(".category-tab").forEach(tab=>tab.addEventListener("click",()=>{document.querySelectorAll(".category-tab").forEach(x=>x.classList.toggle("active",x===tab));document.querySelectorAll(".editor-section").forEach(p=>p.classList.toggle("active",p.dataset.panel===tab.dataset.tab));}));
 document.querySelectorAll(".choice-card[data-key]").forEach(card=>card.addEventListener("click",()=>{const {key,value}=card.dataset;state[key]=value;document.querySelectorAll(`.choice-card[data-key="${key}"]`).forEach(c=>c.classList.toggle("selected",c===card));render();}));
 document.querySelector("#resetCharacter").addEventListener("click",()=>{Object.assign(state,defaults);document.querySelectorAll("[data-age]").forEach(b=>b.classList.toggle("active",b.dataset.age==="child"));document.querySelectorAll("[data-gender]").forEach(b=>b.classList.toggle("active",b.dataset.gender==="masculino"));document.querySelectorAll(".choice-card[data-key]").forEach(c=>c.classList.toggle("selected",c.dataset.value===state[c.dataset.key]));[["skinSwatches","skin"],["hairSwatches","hair"],["outfitSwatches","outfit"],["eyeSwatches","eye"]].forEach(([id,key])=>setSelected(`#${id} .swatch`,state[key],"color"));document.querySelector("#skinValue").textContent="Natural";document.querySelector("#characterName").value="Meu personagem";document.querySelector("#saveMessage").textContent="Personagem redefinido.";render();});
