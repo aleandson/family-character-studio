@@ -2,11 +2,11 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 
 const stage = document.querySelector("#stage");
 const loading = document.querySelector("#stageLoading");
-const state = { skin:"#d99a72", hair:"#38251f", outfit:"#e8799a", hairStyle:"short", top:"hoodie", bottom:"pants", shoes:"sneakers", accessory:"none" };
+const state = { skin:"#d99a72", hair:"#38251f", outfit:"#e8799a", hairStyle:"short", top:"hoodie", bottom:"pants", shoes:"sneakers", accessory:"none", eye:"#5b4438", expression:"smile", glasses:"none", hat:"none", background:"studio", pose:"idle" };
 const savedKey = "family-character-studio-avatar";
 const skinNames = {"#d99a72":"Natural","#f0c49b":"Claro","#a96543":"Moreno","#70432f":"Escuro","#e7b58f":"Dourado"};
 let scene, camera, renderer, avatar, hairGroup, rightArm, clock;
-let waving = false, waveTime = 0, frameId = 0, wardrobeGroup=null, lowerGroup=null;
+let waving = false, waveTime = 0, frameId = 0, wardrobeGroup=null, lowerGroup=null, glassesGroup=null, hatGroup=null;
 function lathePart(name, profile, color, position, parent=avatar, materialOptions={}) {
   const points=profile.map(([r,y])=>new THREE.Vector2(r,y));
   const mesh=new THREE.Mesh(new THREE.LatheGeometry(points,64),mat(color,.62,materialOptions));
@@ -39,7 +39,7 @@ function buildWardrobe(){
   const dress=state.top==="dress";
   let profile=base.map(([r,y])=>[r+(y>.15?.025:0),y]);
   if(dress)profile=[[.19,.02],[.29,.12],[.42,.3],[.48,.58],[.4,.8],[.26,.9],[.18,.91]];
-  if(state.top==="jacket")profile=base.map(([r,y])=>[r+.045,y]);
+  if(state.top==="jacket"||state.top==="sweater")profile=base.map(([r,y])=>[r+(state.top==="jacket"?.045:.02),y]);
   lathePart("garment",profile,c,[0,.91,0],wardrobeGroup,{roughness:.72});
   if(state.top==="hoodie"){
     ellipsoid("hood",[.24,.22,.16],dark,[0,1.82,-.17],wardrobeGroup);
@@ -73,6 +73,9 @@ function buildWardrobe(){
   for(const side of [-1,1]){
     if(state.shoes==="boots"){
       lathePart("boot",[[.12,0],[.15,.05],[.15,.2],[.13,.31],[.1,.34]],[ "#4a3d39" ][0],[side*.205,.25,.05],lowerGroup);
+    }else if(state.shoes==="sandals"){
+      ellipsoid("sandal-sole",[.18,.045,.26],"#9a7258",[side*.205,.29,.075],lowerGroup);
+      softLimb("sandal-strap",[[side*.12,.34,.2],[side*.205,.38,.19],[side*.29,.34,.2]],[.025,.025,.025],"#e5c6a1",lowerGroup);
     }else{
       ellipsoid("shoe",[.19,.115,.29],"#f5f0ff",[side*.205,.34,.075],lowerGroup);
       ellipsoid("shoe-sole",[.19,.035,.27],"#bcb4d9",[side*.205,.275,.08],lowerGroup);
@@ -149,6 +152,31 @@ function buildHair() {
     ellipsoid("hair-side",[.12,.25,.15],c,[.405,2.57,.02],hairGroup);
   }
 }
+function buildFaceAccessories(){
+  if(!glassesGroup){glassesGroup=new THREE.Group();avatar.add(glassesGroup);}
+  disposeGroup(glassesGroup);
+  if(state.glasses!=="none"){
+    const frame=state.glasses==="round"?"#4a403d":"#25252b";
+    for(const side of [-1,1]){
+      const ring=new THREE.Mesh(new THREE.TorusGeometry(state.glasses==="round"?.105:.115,.014,8,36),mat(frame));
+      ring.position.set(side*.185,2.405,.44);glassesGroup.add(ring);
+    }
+    curve("glasses-bridge",[[-.08,2.405,.445],[0,2.42,.46],[.08,2.405,.445]],.012,frame,glassesGroup);
+    curve("glasses-arm-left",[[-.29,2.42,.42],[-.48,2.4,.32]],.012,frame,glassesGroup);
+    curve("glasses-arm-right",[[.29,2.42,.42],[.48,2.4,.32]],.012,frame,glassesGroup);
+  }
+  if(state.hat==="cap"||state.hat==="beanie"){
+    const color=state.hat==="cap"?"#5b75a5":"#df7897";
+    ellipsoid("hat-crown",[.35,.15,.34],color,[0,2.79,-.04],avatar);
+    if(state.hat==="cap")ellipsoid("hat-brim",[.33,.035,.2],color,[0,2.75,.2],avatar);
+    else ellipsoid("hat-pom",[.07,.07,.07],"#f5e5e9",[0,2.95,-.03],avatar);
+  }
+}
+function applyStageBackground(){
+  if(!scene)return;
+  const colors={studio:"#f1efed",pink:"#f8e7ed",blue:"#e6f0f8",lavender:"#eee9fa"};
+  scene.background=new THREE.Color(colors[state.background]||colors.studio);
+}
 function makeAvatar() {
   avatar=new THREE.Group(); scene.add(avatar);
   const skin=state.skin, outfit=state.outfit;
@@ -162,7 +190,7 @@ function makeAvatar() {
     ellipsoid("ear-inner",[.045,.085,.018],new THREE.Color(skin).multiplyScalar(.78),[side*.49,2.34,.075]);
     // Large glossy eyes, iris, pupil and catchlights.
     ellipsoid("eye-white",[.105,.145,.055],"#fffaf5",[side*.185,2.405,.395]);
-    ellipsoid("iris",[.058,.078,.027],"#5b4438",[side*.185,2.397,.445]);
+    ellipsoid("iris",[.058,.078,.027],state.eye,[side*.185,2.397,.445]);
     ellipsoid("pupil",[.031,.05,.018],"#171522",[side*.185,2.397,.466]);
     ellipsoid("eye-glint",[.018,.023,.012],"#ffffff",[side*.205,2.43,.481]);
     curve("eyebrow",[[side*.285,2.555,.408],[side*.19,2.59,.438],[side*.105,2.56,.43]],.022,state.hair);
@@ -172,6 +200,7 @@ function makeAvatar() {
   ellipsoid("cheek-left",[.075,.035,.012],"#d98278",[-.29,2.235,.372]);
   ellipsoid("cheek-right",[.075,.035,.012],"#d98278",[.29,2.235,.372]);
   hairGroup=new THREE.Group(); avatar.add(hairGroup); buildHair();
+  buildFaceAccessories();
 
   for(const side of [-1,1]) {
     const arm=new THREE.Group(); arm.name=side===1?"rightArm":"leftArm";
@@ -201,6 +230,8 @@ function recolor() {
   });
   buildHair();
   buildWardrobe();
+  buildFaceAccessories();
+  applyStageBackground();
 }
 function init() {
   scene=new THREE.Scene(); scene.background=new THREE.Color("#292541");
@@ -240,7 +271,7 @@ function init() {
 function animate() {
   frameId=requestAnimationFrame(animate);
   const t=clock?.getElapsedTime()||0;
-  if(avatar){avatar.position.y=-.05+Math.sin(t*1.5)*.018;avatar.rotation.z=Math.sin(t*.8)*.012;}
+  if(avatar){avatar.position.y=-.05+Math.sin(t*1.5)*.018+(state.pose==="bounce"?Math.abs(Math.sin(t*3))*.12:0);avatar.rotation.z=Math.sin(t*.8)*.012;}
   if(waving&&rightArm){waveTime+=.035;rightArm.rotation.z=-Math.sin(waveTime*8)*.75-.55;if(waveTime>2.5){waving=false;rightArm.rotation.z=0;}}
   renderer.render(scene,camera);
 }
@@ -256,11 +287,13 @@ function restoreSavedCharacter() {
   try {
     const saved=JSON.parse(localStorage.getItem(savedKey)||"null");if(!saved)return;
     ["skin","hair","outfit"].forEach(k=>{if(typeof saved[k]==="string"&&/^#[0-9a-f]{6}$/i.test(saved[k]))state[k]=saved[k];});
-    if(["short","curly","long","spiky","none"].includes(saved.hairStyle))state.hairStyle=saved.hairStyle;
+    if(["short","curly","long","spiky","braids","ponytail","none"].includes(saved.hairStyle))state.hairStyle=saved.hairStyle;
     if(["tee","shirt","hoodie","jacket","dress"].includes(saved.top))state.top=saved.top;
     if(["pants","shorts","skirt"].includes(saved.bottom))state.bottom=saved.bottom;
-    if(["sneakers","boots"].includes(saved.shoes))state.shoes=saved.shoes;
+    if(["sneakers","boots","sandals"].includes(saved.shoes))state.shoes=saved.shoes;
     if(["none","cap"].includes(saved.accessory))state.accessory=saved.accessory;
+    if(typeof saved.eye==="string"&&/^#[0-9a-f]{6}$/i.test(saved.eye))state.eye=saved.eye;
+    for(const k of ["expression","glasses","hat","background","pose"])if(typeof saved[k]==="string")state[k]=saved[k];
     if(saved.name)document.querySelector("#characterName").value=saved.name;
     ["topStyle","bottomStyle","shoeStyle","accessoryStyle"].forEach((id,i)=>{const key=["top","bottom","shoes","accessory"][i];const el=document.querySelector("#"+id);if(el)el.value=state[key];});
     [["skinSwatches","skin"],["hairSwatches","hair"],["outfitSwatches","outfit"]].forEach(([id,key])=>document.querySelectorAll(`#${id} .swatch`).forEach(b=>b.classList.toggle("selected",b.dataset.color===state[key])));
@@ -268,7 +301,7 @@ function restoreSavedCharacter() {
     document.querySelectorAll(".choice-card[data-key]").forEach(card=>card.classList.toggle("selected",card.dataset.value===state[card.dataset.key]));
   } catch(error){console.warn("Não foi possível restaurar o personagem salvo.",error);}
 }
-bindSwatches("skinSwatches","skin");bindSwatches("hairSwatches","hair");bindSwatches("outfitSwatches","outfit");
+bindSwatches("skinSwatches","skin");bindSwatches("hairSwatches","hair");bindSwatches("outfitSwatches","outfit");bindSwatches("eyeSwatches","eye");
 for(const [id,key] of [["topStyle","top"],["bottomStyle","bottom"],["shoeStyle","shoes"],["accessoryStyle","accessory"]]){const el=document.querySelector("#"+id);if(el)el.addEventListener("change",e=>{state[key]=e.target.value;buildWardrobe();});}
 document.querySelectorAll(".category-tab").forEach(tab=>tab.addEventListener("click",()=>{
   document.querySelectorAll(".category-tab").forEach(x=>x.classList.toggle("active",x===tab));
@@ -277,13 +310,14 @@ document.querySelectorAll(".category-tab").forEach(tab=>tab.addEventListener("cl
 document.querySelectorAll(".choice-card[data-key]").forEach(card=>card.addEventListener("click",()=>{
   const key=card.dataset.key,value=card.dataset.value;state[key]=value;
   document.querySelectorAll(`.choice-card[data-key="${key}"]`).forEach(x=>x.classList.toggle("selected",x===card));
-  if(key==="hairStyle")buildHair();else buildWardrobe();
+  if(key==="hairStyle")buildHair();else if(["glasses","hat"].includes(key))buildFaceAccessories();else if(key==="background")applyStageBackground();else if(key==="pose"){waving=value==="wave";waveTime=0;}else if(key==="expression"){const smile=avatar.getObjectByName("smile");if(smile)smile.visible=value!=="calm";}else buildWardrobe();
 }));
 document.querySelector("#resetCharacter").addEventListener("click",()=>{
-  Object.assign(state,{skin:"#d99a72",hair:"#38251f",outfit:"#e8799a",hairStyle:"short",top:"hoodie",bottom:"pants",shoes:"sneakers",accessory:"none"});
+  Object.assign(state,{skin:"#d99a72",hair:"#38251f",outfit:"#e8799a",hairStyle:"short",top:"hoodie",bottom:"pants",shoes:"sneakers",accessory:"none",eye:"#5b4438",expression:"smile",glasses:"none",hat:"none",background:"studio",pose:"idle"});
   document.querySelectorAll(".swatches").forEach(group=>{const key=group.id==="skinSwatches"?"skin":group.id==="hairSwatches"?"hair":"outfit";group.querySelectorAll(".swatch").forEach(b=>b.classList.toggle("selected",b.dataset.color===state[key]));});
   document.querySelectorAll(".choice-card[data-key]").forEach(card=>card.classList.toggle("selected",card.dataset.value===state[card.dataset.key]));
   document.querySelector("#skinValue").textContent="Natural";document.querySelector("#characterName").value="Meu personagem";
+  document.querySelectorAll("#eyeSwatches .swatch").forEach(b=>b.classList.toggle("selected",b.dataset.color===state.eye));buildFaceAccessories();applyStageBackground();
   recolor();document.querySelector("#saveMessage").textContent="Personagem redefinido.";
 });
 document.querySelector("#resetView").addEventListener("click",()=>{if(avatar){avatar.rotation.set(0,0,0);camera.position.set(0,2.15,7.4);camera.lookAt(0,1.55,0);}});
