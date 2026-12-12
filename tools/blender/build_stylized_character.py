@@ -1,7 +1,7 @@
 import bpy
 import math
 import os
-from mathutils import Vector
+from mathutils import Vector, Matrix
 
 # Family Character Studio — free Blender asset pipeline.
 # Static, modular GLB clothing. No armatures, skins, or animations.
@@ -133,6 +133,13 @@ def torus_detail(name, location, major, minor, mat, rotation=(math.pi / 2, 0, 0)
 
 def export_glb(objects, path):
     os.makedirs(os.path.dirname(path), exist_ok=True)
+    # Character coordinates are authored Y-up for Three.js. Blender is Z-up;
+    # rotate the complete assembly into Blender's world before export so the
+    # glTF axis conversion returns it upright in the browser.
+    y_up_to_blender = Matrix.Rotation(math.radians(90), 4, "X")
+    for obj in objects:
+        obj.matrix_world = y_up_to_blender @ obj.matrix_world
+    bpy.context.view_layer.update()
     bpy.ops.object.select_all(action="DESELECT")
     for obj in objects:
         obj.select_set(True)
