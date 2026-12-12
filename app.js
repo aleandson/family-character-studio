@@ -113,7 +113,7 @@ function makeAvatar() {
   }
   const platform=new THREE.Mesh(new THREE.CylinderGeometry(.82,.91,.12,64),mat("#8276c6"));
   platform.position.y=.12; platform.castShadow=true; avatar.add(platform);
-  const ring=new THREE.Mesh(new THREE.TorusGeometry(.73,.018,12,80),mat("#c8bdff",{roughness:.35}));
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(.73,.018,12,80),mat("#c8bdff",.35));
   ring.rotation.x=Math.PI/2; ring.position.y=.19; avatar.add(ring);
   avatar.position.y=-.05;
 }
