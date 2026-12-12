@@ -242,7 +242,7 @@ async function loadModularAvatar(){
     modularAvatarRoot=replacement;
     modularManifest=manifest;
     scene.add(avatar);
-    for(const category of Object.keys(modularCategoryForState))await loadModularSlot(category);
+    for(const category of new Set(Object.values(modularCategoryForState)))await loadModularSlot(category);
     disposeObject(previous);
     renderScene();
   }catch(error){
