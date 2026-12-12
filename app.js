@@ -2,11 +2,11 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 
 const stage = document.querySelector("#stage");
 const loading = document.querySelector("#stageLoading");
-const state = { skin:"#d99a72", hair:"#38251f", outfit:"#e8799a", hairStyle:"short", top:"hoodie", bottom:"pants", shoes:"sneakers", accessory:"none", eye:"#5b4438", expression:"smile", glasses:"none", hat:"none", background:"studio", pose:"idle" };
+const state = { skin:"#d99a72", hair:"#38251f", outfit:"#e8799a", hairStyle:"short", top:"hoodie", bottom:"pants", shoes:"sneakers", accessory:"none", eye:"#5b4438", expression:"smile", glasses:"none", hat:"none", background:"studio" };
 const savedKey = "family-character-studio-avatar";
 const skinNames = {"#d99a72":"Natural","#f0c49b":"Claro","#a96543":"Moreno","#70432f":"Escuro","#e7b58f":"Dourado"};
-let scene, camera, renderer, avatar, hairGroup, rightArm, clock;
-let waving = false, waveTime = 0, frameId = 0, wardrobeGroup=null, lowerGroup=null, glassesGroup=null, hatGroup=null;
+let scene, camera, renderer, avatar, hairGroup;
+let wardrobeGroup=null, lowerGroup=null, glassesGroup=null, hatGroup=null;
 function lathePart(name, profile, color, position, parent=avatar, materialOptions={}) {
   const points=profile.map(([r,y])=>new THREE.Vector2(r,y));
   const mesh=new THREE.Mesh(new THREE.LatheGeometry(points,64),mat(color,.62,materialOptions));
@@ -226,7 +226,6 @@ function makeAvatar() {
   platform.position.y=.12; platform.castShadow=true; avatar.add(platform);
   const ring=new THREE.Mesh(new THREE.TorusGeometry(.73,.018,12,80),mat("#c8bdff",.35));
   ring.rotation.x=Math.PI/2; ring.position.y=.19; avatar.add(ring);
-  avatar.position.y=-.05;
 }
 function recolor() {
   if(!avatar)return;
@@ -260,30 +259,11 @@ function init() {
   const front=new THREE.DirectionalLight("#ffffff",.55); front.position.set(0,1,6); scene.add(front);
   makeAvatar(); applyStageBackground(); clock=new THREE.Clock(); loading.hidden=true;
 
-  const pointers=new Map(); let lastX=0,lastY=0,lastPinch=0; const canvas=renderer.domElement;
-  canvas.addEventListener("pointerdown",e=>{
-    pointers.set(e.pointerId,{x:e.clientX,y:e.clientY}); canvas.setPointerCapture(e.pointerId);
-    if(pointers.size===1){lastX=e.clientX;lastY=e.clientY;}
-    if(pointers.size===2){const a=[...pointers.values()];lastPinch=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);}
-  });
-  canvas.addEventListener("pointermove",e=>{
-    if(!pointers.has(e.pointerId))return;
-    pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
-    if(pointers.size===1){avatar.rotation.y+=(e.clientX-lastX)*.008;avatar.rotation.x=Math.max(-.1,Math.min(.1,avatar.rotation.x+(e.clientY-lastY)*.0015));lastX=e.clientX;lastY=e.clientY;}
-    else if(pointers.size===2){const a=[...pointers.values()];const d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);if(lastPinch)camera.position.z=Math.max(5.3,Math.min(9,camera.position.z+(lastPinch-d)*.012));lastPinch=d;}
-  });
-  const end=e=>{pointers.delete(e.pointerId);if(pointers.size<2)lastPinch=0;if(pointers.size===1){const p=[...pointers.values()][0];lastX=p.x;lastY=p.y;}};
-  canvas.addEventListener("pointerup",end);canvas.addEventListener("pointercancel",end);
-  canvas.addEventListener("wheel",e=>{camera.position.z=Math.max(5.3,Math.min(9,camera.position.z+e.deltaY*.008));},{passive:true});
   const resize=new ResizeObserver(()=>{if(!stage.clientWidth||!stage.clientHeight)return;camera.aspect=stage.clientWidth/stage.clientHeight;camera.updateProjectionMatrix();renderer.setSize(stage.clientWidth,stage.clientHeight);});
-  resize.observe(stage); animate();
+  resize.observe(stage); renderScene();
 }
-function animate() {
-  frameId=requestAnimationFrame(animate);
-  const t=clock?.getElapsedTime()||0;
-  if(avatar){avatar.position.y=-.05+Math.sin(t*1.5)*.018+(state.pose==="bounce"?Math.abs(Math.sin(t*3))*.12:0);avatar.rotation.z=Math.sin(t*.8)*.012;}
-  if(waving&&rightArm){waveTime+=.035;rightArm.rotation.z=-Math.sin(waveTime*8)*.75-.55;if(waveTime>2.5){waving=false;rightArm.rotation.z=0;}}
-  renderer.render(scene,camera);
+function renderScene() {
+  if(renderer && scene && camera) renderer.render(scene,camera);
 }
 function bindSwatches(id,key) {
   document.querySelectorAll(`#${id} .swatch`).forEach(btn=>btn.addEventListener("click",()=>{
@@ -303,7 +283,7 @@ function restoreSavedCharacter() {
     if(["sneakers","boots","sandals"].includes(saved.shoes))state.shoes=saved.shoes;
     if(["none","cap"].includes(saved.accessory))state.accessory=saved.accessory;
     if(typeof saved.eye==="string"&&/^#[0-9a-f]{6}$/i.test(saved.eye))state.eye=saved.eye;
-    for(const k of ["expression","glasses","hat","background","pose"])if(typeof saved[k]==="string")state[k]=saved[k];
+    for(const k of ["expression","glasses","hat","background"])if(typeof saved[k]==="string")state[k]=saved[k];
     if(saved.name)document.querySelector("#characterName").value=saved.name;
     ["topStyle","bottomStyle","shoeStyle","accessoryStyle"].forEach((id,i)=>{const key=["top","bottom","shoes","accessory"][i];const el=document.querySelector("#"+id);if(el)el.value=state[key];});
     [["skinSwatches","skin"],["hairSwatches","hair"],["outfitSwatches","outfit"]].forEach(([id,key])=>document.querySelectorAll(`#${id} .swatch`).forEach(b=>b.classList.toggle("selected",b.dataset.color===state[key])));
@@ -320,19 +300,17 @@ document.querySelectorAll(".category-tab").forEach(tab=>tab.addEventListener("cl
 document.querySelectorAll(".choice-card[data-key]").forEach(card=>card.addEventListener("click",()=>{
   const key=card.dataset.key,value=card.dataset.value;state[key]=value;
   document.querySelectorAll(`.choice-card[data-key="${key}"]`).forEach(x=>x.classList.toggle("selected",x===card));
-  if(key==="hairStyle")buildHair();else if(["glasses","hat"].includes(key))buildFaceAccessories();else if(key==="background")applyStageBackground();else if(key==="pose"){waving=value==="wave";waveTime=0;}else if(key==="expression"){const smile=avatar.getObjectByName("smile");if(smile)smile.visible=value!=="calm";}else buildWardrobe();
+  if(key==="hairStyle")buildHair();else if(["glasses","hat"].includes(key))buildFaceAccessories();else if(key==="background")applyStageBackground();else if(key==="expression"){const smile=avatar.getObjectByName("smile");if(smile)smile.visible=value!=="calm";}else buildWardrobe();
+  renderScene();
 }));
 document.querySelector("#resetCharacter").addEventListener("click",()=>{
-  Object.assign(state,{skin:"#d99a72",hair:"#38251f",outfit:"#e8799a",hairStyle:"short",top:"hoodie",bottom:"pants",shoes:"sneakers",accessory:"none",eye:"#5b4438",expression:"smile",glasses:"none",hat:"none",background:"studio",pose:"idle"});
+  Object.assign(state,{skin:"#d99a72",hair:"#38251f",outfit:"#e8799a",hairStyle:"short",top:"hoodie",bottom:"pants",shoes:"sneakers",accessory:"none",eye:"#5b4438",expression:"smile",glasses:"none",hat:"none",background:"studio"});
   document.querySelectorAll(".swatches").forEach(group=>{const key=group.id==="skinSwatches"?"skin":group.id==="hairSwatches"?"hair":"outfit";group.querySelectorAll(".swatch").forEach(b=>b.classList.toggle("selected",b.dataset.color===state[key]));});
   document.querySelectorAll(".choice-card[data-key]").forEach(card=>card.classList.toggle("selected",card.dataset.value===state[card.dataset.key]));
   document.querySelector("#skinValue").textContent="Natural";document.querySelector("#characterName").value="Meu personagem";
   document.querySelectorAll("#eyeSwatches .swatch").forEach(b=>b.classList.toggle("selected",b.dataset.color===state.eye));buildFaceAccessories();applyStageBackground();
-  recolor();document.querySelector("#saveMessage").textContent="Personagem redefinido.";
+  recolor();renderScene();document.querySelector("#saveMessage").textContent="Personagem redefinido."
 });
-document.querySelector("#resetView").addEventListener("click",()=>{if(avatar){avatar.rotation.set(0,0,0);camera.position.set(0,2.15,7.4);camera.lookAt(0,1.55,0);}});
-document.querySelector("#rotateAvatar")?.addEventListener("click",()=>{if(!avatar)return;avatar.rotation.y+=Math.PI/2;});
-document.querySelector("#animateAvatar")?.addEventListener("click",()=>{if(!avatar)return;waving=true;waveTime=0;state.pose="wave";document.querySelectorAll(".choice-card[data-key=\"pose\"]").forEach(x=>x.classList.toggle("selected",x.dataset.value==="wave"));});
 document.querySelector("#expandStage")?.addEventListener("click",async()=>{try{if(stage.requestFullscreen)await stage.requestFullscreen();else if(stage.webkitRequestFullscreen)stage.webkitRequestFullscreen();}catch(error){console.warn("Tela cheia indisponível neste navegador.",error);}});
 document.querySelector("#saveBtn").addEventListener("click",()=>{
   const character={name:document.querySelector("#characterName").value.trim()||"Meu personagem",...state,updatedAt:new Date().toISOString()};
