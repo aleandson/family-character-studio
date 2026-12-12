@@ -14,7 +14,7 @@ Aplicativo web instalável (PWA), independente do FAMILY ENGLISH.
 ## Limitações desta etapa
 - A conversão de fotografia em personagem ainda não está conectada.
 - O salvamento é local neste dispositivo; sincronização entre dispositivos exige API e autenticação.
-- Exportação GLB, rig completo, expressões faciais avançadas e catálogo de roupas serão etapas posteriores.
+- O personagem atual ainda é uma base procedural provisória; modelos Stylized 3D CGI modulares e peças 3D compatíveis serão a próxima etapa.
 - O motor Three.js é carregado de CDN; a primeira instalação/carga exige internet.
 
 ## Publicação
