@@ -1,5 +1,4 @@
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
-import { GLTFLoader } from "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js";
 
 const stage = document.querySelector("#stage");
 const loading = document.querySelector("#stageLoading");
@@ -10,8 +9,6 @@ let scene, camera, renderer, avatar, hairGroup;
 let wardrobeGroup=null, lowerGroup=null, glassesGroup=null, hatGroup=null;
 let modularAvatarRoot=null, modularManifest=null;
 const modularSlots=new Map();
-const modularSlotVersions=new Map();
-const modularLoader=new GLTFLoader();
 function lathePart(name, profile, color, position, parent=avatar, materialOptions={}) {
   const points=profile.map(([r,y])=>new THREE.Vector2(r,y));
   const mesh=new THREE.Mesh(new THREE.LatheGeometry(points,64),mat(color,.62,materialOptions));
