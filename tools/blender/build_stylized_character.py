@@ -160,27 +160,92 @@ def clear_scene():
                 datablocks.remove(block)
 
 
+def curved_detail(name, points, radius, mat):
+    curve = bpy.data.curves.new(name + "Curve", "CURVE")
+    curve.dimensions = "3D"
+    curve.resolution_u = 16
+    curve.bevel_depth = radius
+    curve.bevel_resolution = 4
+    spline = curve.splines.new("BEZIER")
+    spline.bezier_points.add(len(points) - 1)
+    for point, co in zip(spline.bezier_points, points):
+        point.co = co
+        point.handle_left_type = "AUTO"
+        point.handle_right_type = "AUTO"
+    obj = bpy.data.objects.new(name, curve)
+    bpy.context.collection.objects.link(obj)
+    obj.data.materials.append(mat)
+    bpy.context.view_layer.objects.active = obj
+    obj.select_set(True)
+    bpy.ops.object.convert(target="MESH")
+    obj = bpy.context.object
+    smooth(obj, mat)
+    return obj
+
+
 def build_base(skin):
-    blobs = [
-        ((0, 1.34, 0), 0.60, 2.0), ((0, 1.82, 0), 0.24, 2.0), ((0, 2.38, 0), 0.83, 2.0),
-        ((-0.48, 2.35, 0), 0.19, 2.0), ((0.48, 2.35, 0), 0.19, 2.0),
-        ((-0.43, 1.55, 0), 0.19, 2.0), ((0.43, 1.55, 0), 0.19, 2.0),
-        ((-0.48, 1.10, 0.02), 0.15, 2.0), ((0.48, 1.10, 0.02), 0.15, 2.0),
-        ((-0.20, 0.76, 0), 0.23, 2.0), ((0.20, 0.76, 0), 0.23, 2.0),
-        ((-0.20, 0.34, 0.08), 0.18, 2.0), ((0.20, 0.34, 0.08), 0.18, 2.0),
-    ]
-    body = metaball_mesh("BaseBody", blobs, skin, 0.045)
-    eyes = []
-    eye_white = material("EyeWhite", (1.0, 0.97, 0.93, 1.0))
-    iris = material("Iris", (0.16, 0.09, 0.055, 1.0))
-    pupil = material("Pupil", (0.015, 0.012, 0.02, 1.0))
-    blush = material("SoftBlush", (0.82, 0.28, 0.28, 1.0))
+    # Organic toy-like child proportions, authored as separate smooth meshes.
+    # The garment slots remain independent and can be replaced without rebuilding the body.
+    porcelain = material("EyeWhite", (1.0, 0.975, 0.93, 1.0), .24)
+    iris = material("Iris", (.12, .065, .035, 1.0), .25)
+    pupil = material("Pupil", (.008, .006, .01, 1.0), .18)
+    highlight = material("EyeCatchlight", (1.0, 1.0, 1.0, 1.0), .12)
+    blush = material("SoftBlush", (.88, .34, .34, 1.0), .72)
+    lip = material("WarmMouth", (.43, .12, .12, 1.0), .55)
+
+    parts = []
+    # Rounded head, soft jaw, ears and neck.
+    parts.append(uv_mesh("Head_Sculpt", (0, 2.36, 0), (.535, .665, .475), skin, 64, 48))
+    parts.append(uv_mesh("Ear_L", (-.515, 2.34, -.005), (.105, .155, .105), skin, 40, 28))
+    parts.append(uv_mesh("Ear_R", (.515, 2.34, -.005), (.105, .155, .105), skin, 40, 28))
+    parts.append(uv_mesh("Neck", (0, 1.77, 0), (.175, .24, .17), skin, 40, 28))
+
+    # Soft shoulders, torso and pelvis give the silhouette a childlike pear shape.
+    parts.append(uv_mesh("Torso_Sculpt", (0, 1.31, 0), (.425, .565, .285), skin, 56, 40))
+    parts.append(uv_mesh("Pelvis_Sculpt", (0, .83, 0), (.345, .285, .255), skin, 48, 36))
+
+    # Arms are tapered, gently bent, and end in rounded palms with separate fingers.
     for side in (-1, 1):
-        eyes.append(uv_mesh("EyeWhite", (side * 0.19, 2.40, 0.385), (0.115, 0.15, 0.075), eye_white))
-        eyes.append(uv_mesh("Iris", (side * 0.19, 2.395, 0.45), (0.063, 0.082, 0.032), iris))
-        eyes.append(uv_mesh("Pupil", (side * 0.19, 2.395, 0.477), (0.033, 0.05, 0.018), pupil))
-        eyes.append(uv_mesh("CheekBlush", (side * 0.30, 2.22, 0.345), (0.085, 0.04, 0.018), blush))
-    return [body] + eyes
+        parts.append(uv_mesh("Shoulder_L" if side < 0 else "Shoulder_R",
+                             (side * .385, 1.58, 0), (.205, .22, .205), skin, 40, 28))
+        parts.append(tube_between("UpperArm", (side * .43, 1.56, 0), (side * .49, 1.25, .025),
+                                  (.155, .145, .125), skin, 32))
+        parts.append(uv_mesh("Elbow", (side * .49, 1.24, .025), (.13, .14, .13), skin, 32, 24))
+        parts.append(tube_between("Forearm", (side * .49, 1.22, .025), (side * .51, .98, .07),
+                                  (.125, .105, .09), skin, 32))
+        parts.append(uv_mesh("Hand_Palm", (side * .51, .91, .075), (.135, .145, .105), skin, 40, 28))
+        for finger in range(4):
+            offset = (finger - 1.5) * .055
+            parts.append(uv_mesh("Finger", (side * .51 + offset, .805, .09),
+                                 (.032, .09 if finger in (1, 2) else .078, .035), skin, 20, 16))
+        parts.append(uv_mesh("Thumb", (side * .39, .89, .09), (.045, .085, .04), skin, 20, 16))
+
+    # Separate rounded legs and feet create a stable, readable full-body silhouette.
+    for side in (-1, 1):
+        parts.append(uv_mesh("Thigh", (side * .205, .57, 0), (.19, .37, .205), skin, 48, 36))
+        parts.append(uv_mesh("Knee", (side * .205, .34, .025), (.145, .16, .16), skin, 36, 28))
+        parts.append(uv_mesh("LowerLeg", (side * .205, .22, .015), (.135, .22, .145), skin, 40, 30))
+        parts.append(uv_mesh("Foot", (side * .205, .105, .12), (.16, .115, .27), skin, 40, 30))
+
+    # Expressive face: large inset-looking eyes, layered irises and catchlights.
+    for side in (-1, 1):
+        x = side * .185
+        parts.append(uv_mesh("EyeSocket", (x, 2.405, .402), (.142, .177, .075), skin, 40, 32))
+        parts.append(uv_mesh("EyeWhite", (x, 2.405, .458), (.112, .145, .055), porcelain, 48, 36))
+        parts.append(uv_mesh("Iris", (x + .008, 2.395, .504), (.064, .086, .026), iris, 40, 32))
+        parts.append(uv_mesh("Pupil", (x + .01, 2.395, .523), (.034, .052, .016), pupil, 32, 24))
+        parts.append(uv_mesh("EyeCatchlight", (x - .012, 2.438, .538), (.018, .024, .009), highlight, 20, 16))
+        parts.append(curved_detail("Eyebrow", [(x - .085, 2.59, .455), (x, 2.625, .478),
+                                                (x + .085, 2.59, .455)], .018, skin))
+        parts.append(uv_mesh("CheekBlush", (side * .305, 2.205, .394), (.085, .045, .018), blush, 32, 24))
+
+    # Small sculpted nose and a subtle curved smile, not a flat decal.
+    parts.append(uv_mesh("NoseBridge", (0, 2.285, .455), (.055, .095, .07), skin, 32, 24))
+    parts.append(uv_mesh("NoseTip", (0, 2.245, .493), (.072, .047, .055), skin, 32, 24))
+    parts.append(curved_detail("Smile", [(-.105, 2.105, .435), (-.052, 2.075, .466),
+                                          (0, 2.068, .472), (.052, 2.075, .466),
+                                          (.105, 2.105, .435)], .012, lip))
+    return parts
 
 
 def build_top(top_mat, style="tee"):
