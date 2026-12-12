@@ -1,0 +1,42 @@
+name: Generate Stylized 3D Character Assets
+
+on:
+  push:
+    branches:
+      - work/stylized3d-pipeline
+    paths:
+      - "tools/blender/**"
+      - "assets/characters/stylized-child/manifest.json"
+      - ".github/workflows/generate-stylized-assets.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  generate-and-validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install free Blender
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes blender
+          blender --version
+
+      - name: Generate static GLB assets
+        run: blender --background --python tools/blender/build_stylized_character.py
+
+      - name: Validate generated GLB assets
+        run: python3 tools/blender/validate_assets.py
+
+      - name: Upload generated assets
+        uses: actions/upload-artifact@v4
+        with:
+          name: stylized-child-glb-assets
+          path: assets/characters/stylized-child/
+          if-no-files-found: error
+          retention-days: 7
