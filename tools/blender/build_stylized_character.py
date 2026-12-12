@@ -240,16 +240,21 @@ def build_top(top_mat, style="tee"):
 
 def build_bottom(bottom_mat, style="pants"):
     if style == "skirt":
-        skirt = metaball_mesh("Bottom_Skirt", [((0, .80, 0), .30, 2.0), ((0, .55, 0), .48, 2.0)], bottom_mat, .04)
-        return [skirt]
+        return [ring_shell("Bottom_Skirt", [
+            (.58, .43, .29), (.66, .39, .27), (.82, .29, .22), (.96, .31, .23)
+        ], bottom_mat)]
     short = style == "shorts"
-    end_y = .57 if short else .28
-    blobs = []
+    end_y = .56 if short else .28
+    objects = []
     for side in (-1, 1):
-        blobs.extend([((side * .20, .82, 0), .245, 2.0),
-                      ((side * .205, (.82 + end_y) / 2, 0), .17, 2.0),
-                      ((side * .205, end_y, 0), .15, 2.0)])
-    return [metaball_mesh("Bottom_" + style.title(), blobs, bottom_mat, .045)]
+        objects.append(tube_between(
+            "Bottom_" + style.title() + "_Leg",
+            (side * .205, .99, 0.0),
+            (side * .205, end_y, 0.025),
+            (.175, .155, .13) if not short else (.175, .165, .145),
+            bottom_mat,
+        ))
+    return objects
 
 
 def build_shoes(shoe_mat):
