@@ -6,6 +6,9 @@ on:
       - work/stylized3d-pipeline
     paths:
       - "tools/blender/**"
+      - "app.js"
+      - "index.html"
+      - "sw.js"
       - "assets/characters/stylized-child/manifest.json"
       - ".github/workflows/generate-stylized-assets.yml"
   workflow_dispatch:
