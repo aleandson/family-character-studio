@@ -36,21 +36,26 @@ function bottomMarkup(){
 }
 function render(){
  const bg=backgrounds[state.background]||backgrounds.studio;
- const ageScale={child:1,teen:1.035,young:1.065,adult:1.08}[state.ageGroup]||1;
- const headY=state.ageGroup==="child"?0:6;
+ const headScale={child:1.09,teen:1.035,young:1,adult:.97}[state.ageGroup]||1;
+ const bodyScale={child:.94,teen:.98,young:1,adult:1.02}[state.ageGroup]||1;
  const feminine=state.gender==="feminino";
- const faceRx=state.ageGroup==="child"?78:72;
+ const isChild=state.ageGroup==="child";
+ const eyeScale=isChild?1.08:state.ageGroup==="adult"?.94:1;
+ const lashes=feminine?"<path d=\"M156 183L150 174M165 179L163 169M244 179L247 169M253 183L260 174\" stroke=\"#49343a\" stroke-width=\"3.5\" stroke-linecap=\"round\"/>":"";
+ const cheekColor=feminine?"#e98791":"#d98278";
+ const noseColor=state.ageGroup==="adult"?"#98634f":"#a56f5a";
+ const headTransform="translate(200 180) scale("+headScale+") translate(-200 -180)";
  const hair=hairMarkup();
  const glasses=state.glasses==="none"?"":`<g fill="none" stroke="#39343b" stroke-width="7"><circle cx="172" cy="191" r="25"/><circle cx="228" cy="191" r="25"/><path d="M197 190H203M147 185L128 180M253 185L272 180"/></g>`;
  const hat=state.hat==="none"?"":state.hat==="beanie"?`<path d="M128 117Q131 61 202 61Q270 61 273 117Z" fill="#df7897"/><path d="M128 113Q200 126 273 113" stroke="#fff" stroke-width="10" fill="none"/>`:`<path d="M126 121Q137 62 203 66Q261 65 278 121Z" fill="#5b75a5"/><path d="M197 120Q245 111 294 132Q245 148 197 132Z" fill="#465e8c"/>`;
- const expression=state.expression==="calm"?"M183 231Q202 237 221 231":"M179 225Q201 249 225 225";
+ const expression=state.expression==="calm"?"M183 231Q202 237 221 231":state.expression==="happy"?"M177 220Q201 258 227 220":"M179 225Q201 249 225 225";
  const shoes=state.shoes==="boots"?"#51423e":state.shoes==="sandals"?"#b58a62":"#f5f0ff";
  const accessory=state.accessory==="cap"?`<path d="M128 120Q139 73 202 72Q264 72 277 120L297 135Q242 148 196 130Q158 142 110 131Z" fill="#5b75a5"/>`:"";
  stage.style.background=bg;
  stage.innerHTML=`<svg class="character-art" viewBox="0 0 400 620" role="img" aria-label="Prévia ilustrada do personagem" xmlns="http://www.w3.org/2000/svg">
  <defs><linearGradient id="skinShade" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${safeColor(state.skin)}"/><stop offset="1" stop-color="${safeColor(state.skin)}" stop-opacity=".78"/></linearGradient><filter id="softShadow" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur stdDeviation="13"/></filter></defs>
  <ellipse cx="202" cy="568" rx="104" ry="19" fill="#56516a" opacity=".16" filter="url(#softShadow)"/>
- <g transform="translate(0 ${headY}) scale(${ageScale})" transform-origin="200px 310px">
+ <g transform="translate(200 310) scale(${bodyScale}) translate(-200 -310)">
  <path d="M164 282Q200 266 236 282L251 321Q207 344 149 321Z" fill="url(#skinShade)"/>
  <path d="M153 304Q169 286 194 292L222 292Q245 286 262 304L307 342L282 384L261 365L264 527L137 527L153 365L130 384L104 342Z" fill="#d99a72" opacity="0"/>
  ${outfitMarkup()}
@@ -60,7 +65,7 @@ function render(){
  <path d="M164 557Q183 563 202 557M216 557Q238 563 258 557" fill="none" stroke="#b7b0c2" stroke-width="4"/>
  <path d="M124 342Q105 377 120 427Q127 440 141 430L159 372M276 342Q295 377 280 427Q273 440 259 430L241 372" fill="none" stroke="url(#skinShade)" stroke-width="27" stroke-linecap="round"/>
  <path d="M120 421Q111 442 128 450Q145 452 148 430M280 421Q289 442 272 450Q255 452 252 430" fill="none" stroke="${safeColor(state.skin)}" stroke-width="20" stroke-linecap="round"/>
- <g>
+ <g transform="${headTransform}">
  <path d="M122 164Q115 104 157 83Q202 54 248 80Q288 105 279 171L272 221Q263 283 204 294Q145 286 132 222Z" fill="url(#skinShade)" stroke="#8a594b" stroke-opacity=".12" stroke-width="3"/>
  <path d="M127 176Q111 158 119 139Q103 119 126 103Q137 71 174 73Q203 52 236 73Q280 71 286 119Q299 148 278 178Q271 144 247 135Q203 157 151 139Z" fill="${state.hair}" opacity="0"/>
  ${hair}
@@ -69,9 +74,9 @@ function render(){
  <ellipse cx="174" cy="201" rx="10" ry="14" fill="${safeColor(state.eye)}"/><ellipse cx="226" cy="201" rx="10" ry="14" fill="${safeColor(state.eye)}"/>
  <ellipse cx="176" cy="202" rx="5" ry="9" fill="#201c24"/><ellipse cx="224" cy="202" rx="5" ry="9" fill="#201c24"/>
  <circle cx="178" cy="194" r="4" fill="#fff"/><circle cx="226" cy="194" r="4" fill="#fff"/>
- <path d="M200 203Q188 220 200 223Q209 223 211 216" fill="none" stroke="#a56f5a" stroke-width="4" stroke-linecap="round"/>
+ <path d="M200 203Q188 220 200 223Q209 223 211 216" fill="none" stroke="${noseColor}" stroke-width="4" stroke-linecap="round"/>
  <path d="${expression}" fill="none" stroke="#8c4d54" stroke-width="5" stroke-linecap="round"/>
- <ellipse cx="148" cy="222" rx="14" ry="7" fill="#e98b86" opacity=".34"/><ellipse cx="252" cy="222" rx="14" ry="7" fill="#e98b86" opacity=".34"/>
+ <ellipse cx="148" cy="222" rx="14" ry="7" fill="${cheekColor}" opacity=".34"/><ellipse cx="252" cy="222" rx="14" ry="7" fill="#e98b86" opacity=".34"/>
  ${glasses}${hat}${accessory}
  </g></g></svg>`;
  if(loading)loading.hidden=true;
