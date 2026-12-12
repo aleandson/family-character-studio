@@ -73,7 +73,8 @@ try {
   if (seriousErrors.length) throw new Error("Erros no navegador: " + seriousErrors.join(" | "));
   if (failed.length) throw new Error("Requisições falharam: " + JSON.stringify(failed));
 
-  console.log(JSON.stringify({ result: "PASS", viewport: "393x873", canvas: initial, glbResponses, layout, saveMessage }, null, 2));
+  await page.screenshot({ path: "/tmp/family-character-studio-mobile.png", fullPage: true });
+  console.log(JSON.stringify({ result: "PASS", viewport: "393x873", canvas: initial, glbResponses, layout, saveMessage, screenshot: "/tmp/family-character-studio-mobile.png" }, null, 2));
 } finally {
   await browser.close();
 }
