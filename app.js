@@ -216,7 +216,6 @@ function makeAvatar() {
     capsule("forearm",.105,.22,skin,[side*.035,-.38,.015],arm);
     ellipsoid("hand",[.12,.12,.105],skin,[side*.035,-.56,.025],arm);
     for(let f=0;f<3;f++) ellipsoid("finger",[.025,.07,.027],skin,[side*.035+(f-1)*.045,-.65,.045],arm);
-    if(side===1) rightArm=arm;
   }
   for(const side of [-1,1]) {
     softLimb("leg",[[side*.2,.95,0],[side*.2,.76,0],[side*.205,.52,.01],[side*.205,.38,.02]],[.145,.13,.105,.095],skin,avatar);
@@ -240,6 +239,7 @@ function recolor() {
   buildWardrobe();
   buildFaceAccessories();
   applyStageBackground();
+  renderScene();
 }
 function init() {
   scene=new THREE.Scene(); scene.background=new THREE.Color("#292541");
@@ -257,7 +257,7 @@ function init() {
   const fill=new THREE.DirectionalLight("#d9d3ff",1.55); fill.position.set(3,2,4); scene.add(fill);
   const rim=new THREE.DirectionalLight("#b6a8ff",2.15); rim.position.set(3,3,-3); scene.add(rim);
   const front=new THREE.DirectionalLight("#ffffff",.55); front.position.set(0,1,6); scene.add(front);
-  makeAvatar(); applyStageBackground(); clock=new THREE.Clock(); loading.hidden=true;
+  makeAvatar(); applyStageBackground(); loading.hidden=true;
 
   const resize=new ResizeObserver(()=>{if(!stage.clientWidth||!stage.clientHeight)return;camera.aspect=stage.clientWidth/stage.clientHeight;camera.updateProjectionMatrix();renderer.setSize(stage.clientWidth,stage.clientHeight);});
   resize.observe(stage); renderScene();
