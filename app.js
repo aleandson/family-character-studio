@@ -79,8 +79,8 @@ function buildWardrobe(){
     }
   }
   if(state.accessory==="cap"){
-    ellipsoid("cap-crown",[.34,.12,.32],c,[0,2.82,-.01],avatar);
-    ellipsoid("cap-brim",[.32,.035,.2],dark,[0,2.76,.22],avatar);
+    ellipsoid("cap-crown",[.34,.12,.32],c,[0,2.82,-.01],wardrobeGroup);
+    ellipsoid("cap-brim",[.32,.035,.2],dark,[0,2.76,.22],wardrobeGroup);
   }
 }
 
@@ -176,7 +176,6 @@ function makeAvatar() {
   for(const side of [-1,1]) {
     const arm=new THREE.Group(); arm.name=side===1?"rightArm":"leftArm";
     arm.position.set(side*.46,1.52,0); avatar.add(arm);
-    capsule("sleeve",.135,.28,outfit,[0,-.12,0],arm).rotation.z=side*.18;
     capsule("forearm",.105,.22,skin,[side*.035,-.38,.015],arm);
     ellipsoid("hand",[.12,.12,.105],skin,[side*.035,-.56,.025],arm);
     for(let f=0;f<3;f++) ellipsoid("finger",[.025,.07,.027],skin,[side*.035+(f-1)*.045,-.65,.045],arm);
@@ -201,6 +200,7 @@ function recolor() {
     if(o.name==="eyebrow") o.material.color.set(state.hair);
   });
   buildHair();
+  buildWardrobe();
 }
 function init() {
   scene=new THREE.Scene(); scene.background=new THREE.Color("#292541");
@@ -257,16 +257,20 @@ function restoreSavedCharacter() {
     const saved=JSON.parse(localStorage.getItem(savedKey)||"null");if(!saved)return;
     ["skin","hair","outfit"].forEach(k=>{if(typeof saved[k]==="string"&&/^#[0-9a-f]{6}$/i.test(saved[k]))state[k]=saved[k];});
     if(["short","curly","long","spiky","none"].includes(saved.hairStyle))state.hairStyle=saved.hairStyle;
+    if(["tee","shirt","hoodie","jacket","dress"].includes(saved.top))state.top=saved.top;
+    if(["pants","shorts","skirt"].includes(saved.bottom))state.bottom=saved.bottom;
+    if(["sneakers","boots"].includes(saved.shoes))state.shoes=saved.shoes;
+    if(["none","cap"].includes(saved.accessory))state.accessory=saved.accessory;
     if(saved.name)document.querySelector("#characterName").value=saved.name;
     document.querySelector("#hairStyle").value=state.hairStyle;
-    ["topStyle","bottomStyle","shoeStyle","accessoryStyle"].forEach((id,i)=>{const key=["top","bottom","shoes","accessory"][i];const el=document.querySelector("#"+id);if(el)el.value=state[key];});    ["topStyle","bottomStyle","shoeStyle","accessoryStyle"].forEach((id,i)=>{const key=["top","bottom","shoes","accessory"][i];const el=document.querySelector("#"+id);if(el)el.value=state[key];});
+    ["topStyle","bottomStyle","shoeStyle","accessoryStyle"].forEach((id,i)=>{const key=["top","bottom","shoes","accessory"][i];const el=document.querySelector("#"+id);if(el)el.value=state[key];});
     [["skinSwatches","skin"],["hairSwatches","hair"],["outfitSwatches","outfit"]].forEach(([id,key])=>document.querySelectorAll(`#${id} .swatch`).forEach(b=>b.classList.toggle("selected",b.dataset.color===state[key])));
     document.querySelector("#skinValue").textContent=skinNames[state.skin]||"Personalizado";
   } catch(error){console.warn("Não foi possível restaurar o personagem salvo.",error);}
 }
 bindSwatches("skinSwatches","skin");bindSwatches("hairSwatches","hair");bindSwatches("outfitSwatches","outfit");
 document.querySelector("#hairStyle").addEventListener("change",e=>{state.hairStyle=e.target.value;recolor();});
-for(const [id,key] of [["topStyle","top"],["bottomStyle","bottom"],["shoeStyle","shoes"],["accessoryStyle","accessory"]]){const el=document.querySelector("#"+id);if(el)el.addEventListener("change",e=>{state[key]=e.target.value;buildWardrobe();});}for(const [id,key] of [["topStyle","top"],["bottomStyle","bottom"],["shoeStyle","shoes"],["accessoryStyle","accessory"]]){const el=document.querySelector("#"+id);if(el)el.addEventListener("change",e=>{state[key]=e.target.value;buildWardrobe();});}
+for(const [id,key] of [["topStyle","top"],["bottomStyle","bottom"],["shoeStyle","shoes"],["accessoryStyle","accessory"]]){const el=document.querySelector("#"+id);if(el)el.addEventListener("change",e=>{state[key]=e.target.value;buildWardrobe();});}
 document.querySelector("#waveBtn").addEventListener("click",()=>{waving=true;waveTime=0;});
 document.querySelector("#resetView").addEventListener("click",()=>{if(avatar){avatar.rotation.set(0,0,0);camera.position.set(0,2.15,7.4);camera.lookAt(0,1.55,0);}});
 document.querySelector("#saveBtn").addEventListener("click",()=>{
