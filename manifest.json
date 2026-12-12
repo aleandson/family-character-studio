@@ -2,7 +2,7 @@
   "id": "./",
   "name": "Family Character Studio",
   "short_name": "Character Studio",
-  "description": "Crie seu personagem ilustrado em 2D.",
+  "description": "Crie e personalize seu personagem ilustrado em 2D.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
