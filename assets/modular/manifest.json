@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "format": "glTF 2.0",
+  "baseModel": null,
+  "slots": {
+    "hair": {},
+    "top": {},
+    "bottom": {},
+    "shoes": {},
+    "glasses": {},
+    "hat": {},
+    "accessories": {}
+  },
+  "requirements": {
+    "staticOnly": true,
+    "coordinateSpace": "All GLB parts must use the same character origin, scale, and orientation as baseModel.",
+    "modularity": "Each slot value points to an independent GLB mesh/group. Replacing a slot removes the previous part.",
+    "materialRoles": [
+      "skin",
+      "hair",
+      "outfit",
+      "clothing",
+      "eye"
+    ],
+    "noAnimations": true
+  }
+}
