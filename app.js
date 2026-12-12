@@ -201,55 +201,92 @@ function disposeObject(object){
     }
   });
 }
+function roleGroup(name, role, color, build){
+  const group=new THREE.Group();group.name=name;build(group);
+  group.traverse(node=>{if(node.isMesh&&node.material){node.material.name=role;node.material.color.set(color);node.castShadow=true;node.receiveShadow=true;}});
+  return group;
+}
+function makeStylizedBase(){
+  const root=new THREE.Group();root.name="Stylized3DCharacter";
+  avatar=root;
+  const skin=state.skin;
+  roleGroup("body-base","skin",skin,g=>{
+    ellipsoid("torso",[.34,.49,.23],skin,[0,1.34,0],g);
+    capsule("neck",.14,.17,skin,[0,1.83,0],g);
+    ellipsoid("head",[.49,.59,.445],skin,[0,2.35,0],g,{face:true});
+    for(const side of [-1,1]){
+      ellipsoid("ear",[.105,.155,.09],skin,[side*.475,2.34,-.005],g);
+      ellipsoid("eye-white",[.105,.145,.055],"#fffaf5",[side*.185,2.405,.395],g);
+      ellipsoid("iris",[.058,.078,.027],state.eye,[side*.185,2.397,.445],g);
+      ellipsoid("pupil",[.031,.05,.018],"#171522",[side*.185,2.397,.466],g);
+      ellipsoid("eye-glint",[.018,.023,.012],"#ffffff",[side*.205,2.43,.481],g);
+      curve("eyebrow",[[side*.285,2.555,.408],[side*.19,2.59,.438],[side*.105,2.56,.43]],.022,state.hair,g);
+      capsule("arm",.105,.22,skin,[side*.46,1.52,0],g);
+      ellipsoid("hand",[.12,.12,.105],skin,[side*.50,.91,.02],g);
+      softLimb("leg",[[side*.2,.98,0],[side*.2,.76,0],[side*.205,.52,.01],[side*.205,.38,.02]],[.145,.13,.105,.095],skin,g);
+    }
+    ellipsoid("nose",[.07,.085,.075],skin,[0,2.285,.445],g);
+    curve("smile",[[-.115,2.16,.422],[-.06,2.13,.445],[0,2.125,.45],[.06,2.13,.445],[.115,2.16,.422]],.014,"#874b50",g);
+    ellipsoid("cheek-left",[.075,.035,.012],"#d98278",[-.29,2.235,.372],g);
+    ellipsoid("cheek-right",[.075,.035,.012],"#d98278",[.29,2.235,.372],g);
+  });
+  return root;
+}
+function makeProceduralSlot(category,value){
+  const color=category==="top"?state.outfit:category==="hair"?state.hair:category==="bottom"?"#526c9c":"#f5f0ff";
+  if(category==="hair"){
+    if(value==="none")return new THREE.Group();
+    return roleGroup("hair-slot","hair",color,g=>{
+      ellipsoid("hair-cap",[.505,.255,.455],color,[0,2.755,-.015],g);
+      if(value==="long"){
+        for(const side of [-1,1])ellipsoid("hair-lock",[.145,.58,.19],color,[side*.405,2.39,-.005],g);
+      }else if(value==="curly"){
+        for(let row=0;row<2;row++)for(let i=0;i<8;i++){const a=i/8*Math.PI*2,r=row?.22:.34;ellipsoid("curl",[.145,.15,.145],color,[Math.cos(a)*r,2.79+row*.12,Math.sin(a)*r*.72],g);}
+      }else if(value==="braids"){
+        for(const side of [-1,1])for(let i=0;i<4;i++)ellipsoid("braid",[.095,.13,.105],color,[side*.39,2.48-i*.15,.015],g);
+      }else if(value==="ponytail")ellipsoid("ponytail",[.15,.4,.15],color,[.36,2.42,-.28],g);
+      else if(value==="spiky")for(let i=0;i<5;i++){const lock=ellipsoid("spike",[.105,.27,.13],color,[(i-2)*.17,2.96,.015],g);lock.rotation.z=(i-2)*-.16;}
+      else ellipsoid("fringe",[.37,.16,.2],color,[0,2.66,.32],g);
+    });
+  }
+  if(category==="top")return roleGroup("top-slot","outfit",color,g=>{
+    ellipsoid("garment-body",[.37,.49,.255],color,[0,1.36,0],g);
+    for(const side of [-1,1])softLimb("sleeve",[[side*.28,1.68,0],[side*.4,1.52,0],[side*.48,1.36,.01]],[.15,.13,.11],color,g);
+    if(value==="hoodie"){ellipsoid("hood",[.23,.2,.15],color,[0,1.79,-.17],g);ellipsoid("pocket",[.22,.12,.025],new THREE.Color(color).multiplyScalar(.72),[0,1.22,.25],g);}
+  });
+  if(category==="bottom")return roleGroup("bottom-slot","clothing",color,g=>{
+    if(value==="skirt")lathePart("skirt",[[.2,0],[.28,.08],[.38,.32],[.35,.42],[.22,.44]],color,[0,.68,0],g);
+    else for(const side of [-1,1])softLimb("trouser-leg",[[side*.19,.98,0],[side*.2,.78,0],[side*.205,value==="shorts"?.55:.42,.015],[side*.205,value==="shorts"?.53:.23,.02]],[.145,.14,.115,.105],color,g);
+  });
+  if(category==="shoes")return roleGroup("shoes-slot","clothing",color,g=>{
+    for(const side of [-1,1]){ellipsoid("shoe",[.19,.115,.29],color,[side*.205,.34,.075],g);ellipsoid("sole",[.19,.035,.27],"#bcb4d9",[side*.205,.275,.08],g);}
+  });
+  return new THREE.Group();
+}
+function disposeObject(object){
+  object.traverse(node=>{if(node.geometry)node.geometry.dispose();if(node.material){const materials=Array.isArray(node.material)?node.material:[node.material];materials.forEach(material=>material.dispose());}});
+}
 async function loadModularSlot(category){
-  if(!modularAvatarRoot||!modularManifest)return;
+  if(!modularAvatarRoot)return;
   const value=category==="hair"?state.hairStyle:category==="top"?state.top:category==="bottom"?state.bottom:category==="shoes"?state.shoes:category==="glasses"?state.glasses:category==="hat"?state.hat:state.accessory;
-  const source=modularManifest.slots?.[category]?.[value];
   const existing=modularSlots.get(category);
   if(existing){modularAvatarRoot.remove(existing);disposeObject(existing);modularSlots.delete(category);}
-  if(!source)return;
-  const version=(modularSlotVersions.get(category)||0)+1;
-  modularSlotVersions.set(category,version);
-  try{
-    const gltf=await modularLoader.loadAsync(new URL(source,document.baseURI).href);
-    if(modularSlotVersions.get(category)!==version){disposeObject(gltf.scene);return;}
-    const part=new THREE.Group();
-    part.name="modular-slot-"+category;
-    part.add(gltf.scene);
-    part.traverse(node=>{
-      if(node.isMesh){node.castShadow=true;node.receiveShadow=true;}
-    });
-    modularAvatarRoot.add(part);
-    modularSlots.set(category,part);
-    renderScene();
-  }catch(error){console.warn("Peça 3D modular indisponível:",category,value,error);}
+  const part=makeProceduralSlot(category,value);
+  part.name="modular-slot-"+category;
+  modularAvatarRoot.add(part);modularSlots.set(category,part);renderScene();
 }
 async function loadModularAvatar(){
   try{
     const response=await fetch("./assets/modular/manifest.json",{cache:"no-cache"});
     if(!response.ok)return;
     const manifest=await response.json();
-    if(!manifest.baseModel)return;
-    const gltf=await modularLoader.loadAsync(new URL(manifest.baseModel,document.baseURI).href);
-    const replacement=gltf.scene;
-    replacement.name="Stylized3DCharacter";
-    replacement.traverse(node=>{
-      if(node.isMesh){node.castShadow=true;node.receiveShadow=true;}
-    });
+    if(manifest.baseModel!=="procedural")return;
     const previous=avatar;
-    scene.remove(previous);
-    avatar=replacement;
-    modularAvatarRoot=replacement;
-    modularManifest=manifest;
-    scene.add(avatar);
+    const replacement=makeStylizedBase();
+    scene.remove(previous);avatar=replacement;modularAvatarRoot=replacement;modularManifest=manifest;scene.add(avatar);
     for(const category of new Set(Object.values(modularCategoryForState)))await loadModularSlot(category);
-    disposeObject(previous);
-    renderScene();
-  }catch(error){
-    modularAvatarRoot=null;
-    modularManifest=null;
-    console.warn("A base modular 3D não pôde ser carregada; mantendo a prévia atual.",error);
-  }
+    disposeObject(previous);renderScene();
+  }catch(error){modularAvatarRoot=null;modularManifest=null;console.warn("A base modular 3D não pôde ser carregada; mantendo a prévia atual.",error);}
 }
 function updateModularColors(){
   if(!modularAvatarRoot)return;
