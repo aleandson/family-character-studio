@@ -1,4 +1,4 @@
-const CACHE="family-character-studio-2d-v20";
+const CACHE="family-character-studio-2d-v21";
 const APP=["./","./index.html","./styles.css","./app.js","./manifest.json","./icon.svg","./icon-192.png","./icon-512.png","./apple-touch-icon.png"];
 self.addEventListener("install",event=>event.waitUntil((async()=>{const cache=await caches.open(CACHE);await cache.addAll(APP);await self.skipWaiting();})()));
 self.addEventListener("activate",event=>event.waitUntil((async()=>{for(const key of await caches.keys()){if(key.startsWith("family-character-studio-")&&key!==CACHE)await caches.delete(key);}await self.clients.claim();})()));
