@@ -6,7 +6,7 @@ const state = { skin:"#d99a72", hair:"#38251f", outfit:"#6557d9", hairStyle:"sho
 const savedKey = "family-character-studio-avatar";
 const skinNames = {"#d99a72":"Natural","#f0c49b":"Claro","#a96543":"Moreno","#70432f":"Escuro","#e7b58f":"Dourado"};
 let scene, camera, renderer, avatar, hairGroup, rightArm, clock;
-let waving = false, waveTime = 0, frameId = 0, wardrobeGroup=null, lowerGroup=null;\n
+let waving = false, waveTime = 0, frameId = 0, wardrobeGroup=null, lowerGroup=null;
 function lathePart(name, profile, color, position, parent=avatar, materialOptions={}) {
   const points=profile.map(([r,y])=>new THREE.Vector2(r,y));
   const mesh=new THREE.Mesh(new THREE.LatheGeometry(points,64),mat(color,.62,materialOptions));
@@ -153,9 +153,8 @@ function makeAvatar() {
   avatar=new THREE.Group(); scene.add(avatar);
   const skin=state.skin, outfit=state.outfit;
   // Proportions intentionally emphasize a large expressive head and compact toy body.
-  ellipsoid("body",[.48,.59,.31],outfit,[0,1.18,0]);
-  ellipsoid("shirt-panel",[.32,.37,.035],new THREE.Color(outfit).multiplyScalar(.78),[0,1.26,.292]);
-  ellipsoid("collar",[.19,.085,.075],"#f2e8ff",[0,1.69,.02]);
+  lathePart("body-base",[[.16,0],[.25,.08],[.31,.28],[.35,.55],[.31,.78],[.2,.94]],skin,[0,.91,0]);
+  buildWardrobe();
   capsule("neck",.145,.18,skin,[0,1.76,0]);
   ellipsoid("head",[.49,.59,.445],skin,[0,2.35,0],avatar,{face:true});
   for(const side of [-1,1]) {
@@ -184,10 +183,9 @@ function makeAvatar() {
     if(side===1) rightArm=arm;
   }
   for(const side of [-1,1]) {
-    capsule("leg",.13,.34,"#34324f",[side*.205,.61,0]);
-    ellipsoid("shoe",[.19,.115,.29],"#f5f0ff",[side*.205,.34,.075]);
-    ellipsoid("shoe-sole",[.19,.035,.27],"#bcb4d9",[side*.205,.275,.08]);
+    softLimb("leg",[[side*.2,.95,0],[side*.2,.76,0],[side*.205,.52,.01],[side*.205,.38,.02]],[.145,.13,.105,.095],skin,avatar);
   }
+  buildWardrobe();
   const platform=new THREE.Mesh(new THREE.CylinderGeometry(.82,.91,.12,64),mat("#8276c6"));
   platform.position.y=.12; platform.castShadow=true; avatar.add(platform);
   const ring=new THREE.Mesh(new THREE.TorusGeometry(.73,.018,12,80),mat("#c8bdff",.35));
@@ -260,13 +258,15 @@ function restoreSavedCharacter() {
     ["skin","hair","outfit"].forEach(k=>{if(typeof saved[k]==="string"&&/^#[0-9a-f]{6}$/i.test(saved[k]))state[k]=saved[k];});
     if(["short","curly","long","spiky","none"].includes(saved.hairStyle))state.hairStyle=saved.hairStyle;
     if(saved.name)document.querySelector("#characterName").value=saved.name;
-    document.querySelector("#hairStyle").value=state.hairStyle;\n    ["topStyle","bottomStyle","shoeStyle","accessoryStyle"].forEach((id,i)=>{const key=["top","bottom","shoes","accessory"][i];const el=document.querySelector("#"+id);if(el)el.value=state[key];});
+    document.querySelector("#hairStyle").value=state.hairStyle;
+    ["topStyle","bottomStyle","shoeStyle","accessoryStyle"].forEach((id,i)=>{const key=["top","bottom","shoes","accessory"][i];const el=document.querySelector("#"+id);if(el)el.value=state[key];});    ["topStyle","bottomStyle","shoeStyle","accessoryStyle"].forEach((id,i)=>{const key=["top","bottom","shoes","accessory"][i];const el=document.querySelector("#"+id);if(el)el.value=state[key];});
     [["skinSwatches","skin"],["hairSwatches","hair"],["outfitSwatches","outfit"]].forEach(([id,key])=>document.querySelectorAll(`#${id} .swatch`).forEach(b=>b.classList.toggle("selected",b.dataset.color===state[key])));
     document.querySelector("#skinValue").textContent=skinNames[state.skin]||"Personalizado";
   } catch(error){console.warn("Não foi possível restaurar o personagem salvo.",error);}
 }
 bindSwatches("skinSwatches","skin");bindSwatches("hairSwatches","hair");bindSwatches("outfitSwatches","outfit");
-document.querySelector("#hairStyle").addEventListener("change",e=>{state.hairStyle=e.target.value;recolor();});\nfor(const [id,key] of [["topStyle","top"],["bottomStyle","bottom"],["shoeStyle","shoes"],["accessoryStyle","accessory"]]){const el=document.querySelector("#"+id);if(el)el.addEventListener("change",e=>{state[key]=e.target.value;buildWardrobe();});}
+document.querySelector("#hairStyle").addEventListener("change",e=>{state.hairStyle=e.target.value;recolor();});
+for(const [id,key] of [["topStyle","top"],["bottomStyle","bottom"],["shoeStyle","shoes"],["accessoryStyle","accessory"]]){const el=document.querySelector("#"+id);if(el)el.addEventListener("change",e=>{state[key]=e.target.value;buildWardrobe();});}for(const [id,key] of [["topStyle","top"],["bottomStyle","bottom"],["shoeStyle","shoes"],["accessoryStyle","accessory"]]){const el=document.querySelector("#"+id);if(el)el.addEventListener("change",e=>{state[key]=e.target.value;buildWardrobe();});}
 document.querySelector("#waveBtn").addEventListener("click",()=>{waving=true;waveTime=0;});
 document.querySelector("#resetView").addEventListener("click",()=>{if(avatar){avatar.rotation.set(0,0,0);camera.position.set(0,2.15,7.4);camera.lookAt(0,1.55,0);}});
 document.querySelector("#saveBtn").addEventListener("click",()=>{
