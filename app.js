@@ -331,6 +331,26 @@ async function loadModularAvatar(){
     const previous=avatar;
     const replacement=prepareLoadedPart(loaded.scene,"base");
     replacement.name="Stylized3DCharacter";
+    // Preserve expressive facial details from the procedural fallback when the GLB base is installed.
+    const faceDetails=new THREE.Group();
+    faceDetails.name="FaceDetails";
+    const faceNames=new Set(["nose","smile","eyebrow","eye-glint","ear-inner"]);
+    previous.traverse(source=>{
+      if(!source.isMesh||!faceNames.has(source.name))return;
+      const detail=source.clone();
+      detail.geometry=source.geometry.clone();
+      const originals=Array.isArray(source.material)?source.material:[source.material];
+      const copies=originals.map(material=>material.clone());
+      detail.material=Array.isArray(source.material)?copies:copies[0];
+      const material=Array.isArray(detail.material)?detail.material[0]:detail.material;
+      if(material){
+        if(source.name==="eyebrow"){material.name="hair";material.color.set(state.hair);}
+        else if(source.name==="nose"||source.name==="ear-inner"){material.name="skin";material.color.set(state.skin);}
+        else material.name="face-detail";
+      }
+      faceDetails.add(detail);
+    });
+    replacement.add(faceDetails);
     replacement.traverse(node=>{
       if(!node.isMesh||!node.material)return;
       const materials=Array.isArray(node.material)?node.material:[node.material];
