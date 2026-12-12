@@ -22,3 +22,43 @@
 @media(max-width:480px){.stage{height:clamp(340px,49vh,430px)}.stage-tools{right:9px;gap:8px}.stage-tools button{width:56px;min-height:56px;border-radius:19px}.category-tabs{margin:10px 0;top:58px}.editor-panel{padding:14px}.choice-grid{gap:9px}}
 @media(max-width:360px){.stage-tools button{width:50px;min-height:50px}.stage-tools button span{font-size:9px}.category-tab{padding:11px 12px}}
 .stage:fullscreen{height:100vh!important;width:100vw!important;border-radius:0}
+
+
+/* Reference-inspired mobile editor: stacked category cards */
+.category-tabs{display:flex;gap:7px;overflow-x:auto;position:sticky;top:58px;padding:8px;margin:10px 0 12px;background:#fff;border:1px solid #ece9ef;border-radius:18px;box-shadow:0 5px 18px #25213a0d}
+.category-tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:68px;min-height:72px;padding:7px 9px;border-radius:14px;background:#f7f6f9;color:#20263a;font-size:11px;font-weight:750;border:0}
+.category-tab:before{font-size:23px;line-height:1.1}
+.category-tab[data-tab="hair"]:before{content:"♧"}
+.category-tab[data-tab="face"]:before{content:"☻"}
+.category-tab[data-tab="eyes"]:before{content:"◉"}
+.category-tab[data-tab="top"]:before{content:"♧"}
+.category-tab[data-tab="bottom"]:before{content:"♜"}
+.category-tab[data-tab="shoes"]:before{content:"⌁"}
+.category-tab[data-tab="accessories"]:before{content:"◇"}
+.category-tab[data-tab="glasses"]:before{content:"⌕"}
+.category-tab[data-tab="hat"]:before{content:"♧"}
+.category-tab[data-tab="background"]:before{content:"▧"}
+.category-tab[data-tab="poses"]:before{content:"♟"}
+.category-tab[data-tab="haircolor"]:before{content:"●"}
+.category-tab[data-tab="skin"]:before{content:"◉"}
+.category-tab.active{background:#df2f91;color:#fff;box-shadow:0 4px 12px #df2f9140}
+.editor-panel{display:grid;grid-template-columns:1fr;gap:12px;padding:0;border:0;background:transparent;box-shadow:none}
+.editor-section,.editor-section.active{display:block;background:#fff;border:1px solid #eeebf0;border-radius:20px;padding:15px;box-shadow:0 5px 18px #25213a0c}
+.editor-section h2{font-size:17px;letter-spacing:-.025em;color:#17233a;margin-bottom:10px}
+.section-subtitle{font-size:12px}
+.choice-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.choice-card{min-height:106px;padding:8px 6px;border:1px solid #eeeaf0;background:#f7f6f9;border-radius:15px;color:#20263a}
+.choice-art{height:62px;background:linear-gradient(145deg,#f1eff5,#fff);border-radius:12px}
+.hair-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.outfit-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.swatches{gap:14px}
+.large-swatches .swatch,.swatch{width:39px;height:39px}
+.name-row{background:#fff;border:1px solid #eeebf0;border-radius:18px;padding:15px;margin-top:0}
+.action-row{position:sticky;bottom:8px;z-index:5;background:#ffffffed;padding:9px;border:1px solid #eeeaf0;border-radius:18px;box-shadow:0 6px 24px #25213a16;backdrop-filter:blur(12px)}
+.secondary-btn,.primary-btn{min-height:52px;border-radius:15px;font-size:14px}
+.stage{height:clamp(390px,52vh,540px);background:linear-gradient(145deg,#e8f0ff,#dce7fb 60%,#e9e8fb)}
+.stage-wrap{background:#e6edfb;border-radius:0 0 22px 22px}
+.stage-tools button{width:66px;min-height:66px;border-radius:50%;background:#fffffff0}
+.stage-foot{background:#fff;font-size:11px}
+@media(min-width:700px){.editor-panel{max-width:100%}.editor-section{padding:18px}.choice-grid{grid-template-columns:repeat(5,minmax(0,1fr))}.hair-grid,.outfit-grid{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media(max-width:480px){.app-shell{padding-left:10px;padding-right:10px}.topbar{margin:0 -10px}.stage{height:clamp(390px,51vh,500px)}.editor-panel{gap:10px}.editor-section,.editor-section.active{padding:13px}.choice-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.choice-card{min-height:98px}.category-tabs{top:58px}.category-tab{min-width:66px}}
