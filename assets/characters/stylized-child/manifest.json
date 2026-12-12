@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "style": "stylized-3d-cgi",
+  "base": "base.glb",
+  "staticOnly": true,
+  "slots": {
+    "hair": { "short": "slots/hair/short.glb" },
+    "top": {
+      "hoodie": "slots/top/hoodie.glb",
+      "shirt": "slots/top/shirt.glb",
+      "tee": "slots/top/tee.glb",
+      "jacket": "slots/top/jacket.glb",
+      "sweater": "slots/top/sweater.glb"
+    },
+    "bottom": {
+      "pants": "slots/bottom/pants.glb",
+      "shorts": "slots/bottom/shorts.glb",
+      "skirt": "slots/bottom/skirt.glb"
+    },
+    "shoes": { "sneakers": "slots/shoes/sneakers.glb" }
+  },
+  "requirements": {
+    "independentMeshGroups": true,
+    "noAnimations": true,
+    "mobileOptimized": true,
+    "freeToolsOnly": true
+  }
+}

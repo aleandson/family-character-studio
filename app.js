@@ -1,4 +1,6 @@
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
+import { GLTFLoader } from "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js";
+const gltfLoader = new GLTFLoader();
 
 const stage = document.querySelector("#stage");
 const loading = document.querySelector("#stageLoading");
@@ -9,6 +11,7 @@ let scene, camera, renderer, avatar, hairGroup;
 let wardrobeGroup=null, lowerGroup=null, glassesGroup=null, hatGroup=null;
 let modularAvatarRoot=null, modularManifest=null;
 const modularSlots=new Map();
+const modularSlotLoadVersions=new Map();
 function lathePart(name, profile, color, position, parent=avatar, materialOptions={}) {
   const points=profile.map(([r,y])=>new THREE.Vector2(r,y));
   const mesh=new THREE.Mesh(new THREE.LatheGeometry(points,64),mat(color,.62,materialOptions));
@@ -189,15 +192,6 @@ function applyStageBackground(){
 }
 
 const modularCategoryForState={hairStyle:"hair",top:"top",bottom:"bottom",shoes:"shoes",glasses:"glasses",hat:"hat",accessory:"accessories"};
-function disposeObject(object){
-  object.traverse(node=>{
-    if(node.geometry)node.geometry.dispose();
-    if(node.material){
-      const materials=Array.isArray(node.material)?node.material:[node.material];
-      materials.forEach(material=>material.dispose());
-    }
-  });
-}
 function roleGroup(name, role, color, build){
   const group=new THREE.Group();group.name=name;build(group);
   group.traverse(node=>{if(node.isMesh&&node.material){node.material.name=role;node.material.color.set(color);node.castShadow=true;node.receiveShadow=true;}});
@@ -272,27 +266,105 @@ function makeProceduralSlot(category,value){
 function disposeObject(object){
   object.traverse(node=>{if(node.geometry)node.geometry.dispose();if(node.material){const materials=Array.isArray(node.material)?node.material:[node.material];materials.forEach(material=>material.dispose());}});
 }
+function stateValueForCategory(category){
+  return category==="hair"?state.hairStyle:category==="top"?state.top:category==="bottom"?state.bottom:category==="shoes"?state.shoes:category==="glasses"?state.glasses:category==="hat"?state.hat:state.accessory;
+}
+function colorForCategory(category){
+  return category==="hair"?state.hair:category==="top"?state.outfit:category==="bottom"?"#526c9c":category==="shoes"?"#f5f0ff":"#403b4a";
+}
+function prepareLoadedPart(root,category){
+  const color=colorForCategory(category);
+  root.traverse(node=>{
+    if(!node.isMesh)return;
+    node.castShadow=true;node.receiveShadow=true;
+    const source=Array.isArray(node.material)?node.material:[node.material];
+    const prepared=source.map(original=>{
+      const material=original.clone();
+      const originalName=(original.name||"").toLowerCase();
+      const isTintable=category==="top"?originalName.startsWith("top_"):
+        category==="hair"?originalName.startsWith("hair_"):
+        category==="bottom"?originalName.startsWith("bottom"):
+        category==="shoes"?originalName.startsWith("shoes"):
+        category==="accessories";
+      if(isTintable){
+        material.name=category==="top"?"outfit":category==="hair"?"hair":category==="bottom"?"bottom":category==="shoes"?"shoes":"accessory";
+        if(material.color)material.color.set(color);
+      }
+      return material;
+    });
+    node.material=Array.isArray(node.material)?prepared:prepared[0];
+  });
+  return root;
+}
 async function loadModularSlot(category){
   if(!modularAvatarRoot)return;
-  const value=category==="hair"?state.hairStyle:category==="top"?state.top:category==="bottom"?state.bottom:category==="shoes"?state.shoes:category==="glasses"?state.glasses:category==="hat"?state.hat:state.accessory;
+  const loadVersion=(modularSlotLoadVersions.get(category)||0)+1;
+  modularSlotLoadVersions.set(category,loadVersion);
+  const value=stateValueForCategory(category);
   const existing=modularSlots.get(category);
   if(existing){modularAvatarRoot.remove(existing);disposeObject(existing);modularSlots.delete(category);}
-  const part=makeProceduralSlot(category,value);
+  const assetPath=modularManifest?.slots?.[category]?.[value];
+  let part;
+  try{
+    if(assetPath){
+      const loaded=await gltfLoader.loadAsync("./assets/characters/stylized-child/"+assetPath);
+      part=prepareLoadedPart(loaded.scene,category);
+    }else{
+      part=makeProceduralSlot(category,value);
+    }
+  }catch(error){
+    console.warn("Peça 3D não carregou; usando alternativa local:",category,value,error);
+    part=makeProceduralSlot(category,value);
+  }
+  if(modularSlotLoadVersions.get(category)!==loadVersion){disposeObject(part);return;}
   part.name="modular-slot-"+category;
   modularAvatarRoot.add(part);modularSlots.set(category,part);renderScene();
 }
 async function loadModularAvatar(){
   try{
-    const response=await fetch("./assets/modular/manifest.json",{cache:"no-cache"});
-    if(!response.ok)return;
+    const response=await fetch("./assets/characters/stylized-child/manifest.json",{cache:"no-cache"});
+    if(!response.ok)throw new Error("Manifesto 3D não encontrado.");
     const manifest=await response.json();
-    if(manifest.baseModel!=="procedural")return;
+    if(!manifest.staticOnly||!manifest.base)throw new Error("Manifesto 3D incompatível.");
+    const loaded=await gltfLoader.loadAsync("./assets/characters/stylized-child/"+manifest.base);
     const previous=avatar;
-    const replacement=makeStylizedBase();
+    const replacement=prepareLoadedPart(loaded.scene,"base");
+    replacement.name="Stylized3DCharacter";
+    // Preserve expressive facial details from the procedural fallback when the GLB base is installed.
+    const faceDetails=new THREE.Group();
+    faceDetails.name="FaceDetails";
+    const faceNames=new Set(["nose","smile","eyebrow","eye-glint","ear-inner"]);
+    previous.traverse(source=>{
+      if(!source.isMesh||!faceNames.has(source.name))return;
+      const detail=source.clone();
+      detail.geometry=source.geometry.clone();
+      const originals=Array.isArray(source.material)?source.material:[source.material];
+      const copies=originals.map(material=>material.clone());
+      detail.material=Array.isArray(source.material)?copies:copies[0];
+      const material=Array.isArray(detail.material)?detail.material[0]:detail.material;
+      if(material){
+        if(source.name==="eyebrow"){material.name="hair";material.color.set(state.hair);}
+        else if(source.name==="nose"||source.name==="ear-inner"){material.name="skin";material.color.set(state.skin);}
+        else material.name="face-detail";
+      }
+      faceDetails.add(detail);
+    });
+    replacement.add(faceDetails);
+    replacement.traverse(node=>{
+      if(!node.isMesh||!node.material)return;
+      const materials=Array.isArray(node.material)?node.material:[node.material];
+      materials.forEach(material=>{
+        const name=(material.name||"").toLowerCase();
+        if(name.includes("skin")&&material.color)material.color.set(state.skin);
+      });
+    });
     scene.remove(previous);avatar=replacement;modularAvatarRoot=replacement;modularManifest=manifest;scene.add(avatar);
     for(const category of new Set(Object.values(modularCategoryForState)))await loadModularSlot(category);
     disposeObject(previous);renderScene();
-  }catch(error){modularAvatarRoot=null;modularManifest=null;console.warn("A base modular 3D não pôde ser carregada; mantendo a prévia atual.",error);}
+  }catch(error){
+    modularAvatarRoot=null;modularManifest=null;
+    console.warn("A base 3D modular não pôde ser carregada; mantendo a prévia anterior.",error);
+  }
 }
 function updateModularColors(){
   if(!modularAvatarRoot)return;
@@ -304,7 +376,9 @@ function updateModularColors(){
       if(role==="skin")material.color?.set(state.skin);
       else if(role.includes("hair"))material.color?.set(state.hair);
       else if(role==="outfit")material.color?.set(state.outfit);
-      else if(role==="eye")material.color?.set(state.eye);
+      else if(role==="eye"||role==="iris")material.color?.set(state.eye);
+      else if(role==="bottom")material.color?.set("#526c9c");
+      else if(role==="shoes")material.color?.set("#f5f0ff");
     }
   });
 }
