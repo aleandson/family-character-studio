@@ -103,7 +103,7 @@ async function loadCharacter(type){
     if(avatar){scene.remove(avatar);avatar.traverse(o=>{if(o.isMesh){o.geometry?.dispose();if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material?.dispose();}});}
     avatar=gltf.scene;
     avatar.rotation.set(0,0,0);
-    avatar.scale.setScalar(state.height/100);
+    avatar.scale.setScalar(1);
     scene.add(avatar);
     activeModel=type;
     collectMaterials(avatar);
