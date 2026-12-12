@@ -11,6 +11,7 @@ let scene, camera, renderer, avatar, hairGroup;
 let wardrobeGroup=null, lowerGroup=null, glassesGroup=null, hatGroup=null;
 let modularAvatarRoot=null, modularManifest=null;
 const modularSlots=new Map();
+const modularSlotLoadVersions=new Map();
 function lathePart(name, profile, color, position, parent=avatar, materialOptions={}) {
   const points=profile.map(([r,y])=>new THREE.Vector2(r,y));
   const mesh=new THREE.Mesh(new THREE.LatheGeometry(points,64),mat(color,.62,materialOptions));
@@ -298,6 +299,8 @@ function prepareLoadedPart(root,category){
 }
 async function loadModularSlot(category){
   if(!modularAvatarRoot)return;
+  const loadVersion=(modularSlotLoadVersions.get(category)||0)+1;
+  modularSlotLoadVersions.set(category,loadVersion);
   const value=stateValueForCategory(category);
   const existing=modularSlots.get(category);
   if(existing){modularAvatarRoot.remove(existing);disposeObject(existing);modularSlots.delete(category);}
@@ -314,6 +317,7 @@ async function loadModularSlot(category){
     console.warn("Peça 3D não carregou; usando alternativa local:",category,value,error);
     part=makeProceduralSlot(category,value);
   }
+  if(modularSlotLoadVersions.get(category)!==loadVersion){disposeObject(part);return;}
   part.name="modular-slot-"+category;
   modularAvatarRoot.add(part);modularSlots.set(category,part);renderScene();
 }
