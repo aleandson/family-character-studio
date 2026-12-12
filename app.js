@@ -2,11 +2,88 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 
 const stage = document.querySelector("#stage");
 const loading = document.querySelector("#stageLoading");
-const state = { skin:"#d99a72", hair:"#38251f", outfit:"#6557d9", hairStyle:"short" };
+const state = { skin:"#d99a72", hair:"#38251f", outfit:"#6557d9", hairStyle:"short", top:"tee", bottom:"pants", shoes:"sneakers", accessory:"none" };
 const savedKey = "family-character-studio-avatar";
 const skinNames = {"#d99a72":"Natural","#f0c49b":"Claro","#a96543":"Moreno","#70432f":"Escuro","#e7b58f":"Dourado"};
 let scene, camera, renderer, avatar, hairGroup, rightArm, clock;
-let waving = false, waveTime = 0, frameId = 0;
+let waving = false, waveTime = 0, frameId = 0, wardrobeGroup=null, lowerGroup=null;\n
+function lathePart(name, profile, color, position, parent=avatar, materialOptions={}) {
+  const points=profile.map(([r,y])=>new THREE.Vector2(r,y));
+  const mesh=new THREE.Mesh(new THREE.LatheGeometry(points,64),mat(color,.62,materialOptions));
+  mesh.name=name;mesh.position.set(...position);mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh;
+}
+function softLimb(name, points, radii, color, parent=avatar) {
+  const path=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(...p)));
+  const frames=path.computeFrenetFrames(32,false), vertices=[], indices=[], normals=[], uvs=[];
+  const radial=16, segments=32;
+  for(let i=0;i<=segments;i++){
+    const t=i/segments, point=path.getPointAt(t), idx=Math.min(radii.length-1,Math.floor(t*(radii.length-1)));
+    const next=Math.min(radii.length-1,idx+1), f=t*(radii.length-1)-idx, radius=THREE.MathUtils.lerp(radii[idx],radii[next],f);
+    for(let j=0;j<=radial;j++){
+      const a=j/radial*Math.PI*2;
+      const n=frames.normals[i].clone().multiplyScalar(Math.cos(a)).addScaledVector(frames.binormals[i],Math.sin(a));
+      vertices.push(point.x+n.x*radius,point.y+n.y*radius,point.z+n.z*radius);normals.push(n.x,n.y,n.z);uvs.push(j/radial,t);
+      if(i<segments&&j<radial){const a0=i*(radial+1)+j,b=a0+radial+1;indices.push(a0,b,a0+1,b,b+1,a0+1);}
+    }
+  }
+  const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(vertices,3));g.setAttribute("normal",new THREE.Float32BufferAttribute(normals,3));g.setAttribute("uv",new THREE.Float32BufferAttribute(uvs,2));g.setIndex(indices);
+  const mesh=new THREE.Mesh(g,mat(color));mesh.name=name;mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh;
+}
+function disposeGroup(group){for(const o of [...group.children])o.traverse(n=>{if(n.geometry)n.geometry.dispose();if(n.material){if(Array.isArray(n.material))n.material.forEach(m=>m.dispose());else n.material.dispose();}});group.clear();}
+function buildWardrobe(){
+  if(!wardrobeGroup){wardrobeGroup=new THREE.Group();avatar.add(wardrobeGroup);}
+  if(!lowerGroup){lowerGroup=new THREE.Group();avatar.add(lowerGroup);}
+  disposeGroup(wardrobeGroup);disposeGroup(lowerGroup);
+  const c=state.outfit, dark=new THREE.Color(c).multiplyScalar(.72).getStyle(), light=new THREE.Color(c).multiplyScalar(1.18).getStyle();
+  const base=[[.19,.02],[.27,.08],[.34,.24],[.39,.5],[.35,.73],[.25,.88],[.18,.91]];
+  const dress=state.top==="dress";
+  let profile=base.map(([r,y])=>[r+(y>.15?.025:0),y]);
+  if(dress)profile=[[.19,.02],[.29,.12],[.42,.3],[.48,.58],[.4,.8],[.26,.9],[.18,.91]];
+  if(state.top==="jacket")profile=base.map(([r,y])=>[r+.045,y]);
+  lathePart("garment",profile,c,[0,.91,0],wardrobeGroup,{roughness:.72});
+  if(state.top==="hoodie"){
+    ellipsoid("hood",[.24,.22,.16],dark,[0,1.82,-.17],wardrobeGroup);
+    ellipsoid("pocket",[.22,.12,.025],dark,[0,1.22,.36],wardrobeGroup);
+    curve("hoodie-string-left",[[-.07,1.72,.36],[-.08,1.55,.38]],.009,"#f3eaff",wardrobeGroup);
+    curve("hoodie-string-right",[[.07,1.72,.36],[.08,1.55,.38]],.009,"#f3eaff",wardrobeGroup);
+  } else if(state.top==="jacket"){
+    ellipsoid("jacket-panel-left",[.09,.42,.035],light,[-.12,1.43,.36],wardrobeGroup);
+    ellipsoid("jacket-panel-right",[.09,.42,.035],light,[.12,1.43,.36],wardrobeGroup);
+    curve("jacket-zip",[[0,1.78,.365],[0,1.5,.4],[0,1.1,.36]],.009,"#eee9ff",wardrobeGroup);
+  } else if(state.top==="shirt"){
+    ellipsoid("shirt-collar-left",[.11,.07,.035],"#f4f0ff",[-.09,1.78,.25],wardrobeGroup);
+    ellipsoid("shirt-collar-right",[.11,.07,.035],"#f4f0ff",[.09,1.78,.25],wardrobeGroup);
+    for(let y=1.55;y>1.15;y-=.13)ellipsoid("shirt-button",[.018,.018,.012],"#fff3d9",[0,y,.39],wardrobeGroup);
+  }
+  if(state.top!=="dress"){
+    const sleeveColor=c;
+    for(const side of [-1,1]){
+      softLimb("garment-sleeve",[[side*.29,1.72,0],[side*.43,1.57,0],[side*.48,1.42,.01]],[.145,.13,.105],sleeveColor,wardrobeGroup);
+    }
+  }
+  const pantColor=state.bottom==="skirt"?c:"#34324f";
+  if(state.bottom==="skirt"){
+    lathePart("skirt",[[.2,0],[.28,.08],[.38,.32],[.35,.42],[.22,.44]],[c][0],[0,.68,0],lowerGroup);
+  } else {
+    for(const side of [-1,1]){
+      const short=state.bottom==="shorts";
+      softLimb("trouser-leg",[[side*.19,.98,0],[side*.2,.78,0],[side*.205,short?.55:.42,.015],[side*.205,short?.53:.23,.02]],[.145,.14,.115,.105],pantColor,lowerGroup);
+    }
+  }
+  for(const side of [-1,1]){
+    if(state.shoes==="boots"){
+      lathePart("boot",[[.12,0],[.15,.05],[.15,.2],[.13,.31],[.1,.34]],[ "#4a3d39" ][0],[side*.205,.25,.05],lowerGroup);
+    }else{
+      ellipsoid("shoe",[.19,.115,.29],"#f5f0ff",[side*.205,.34,.075],lowerGroup);
+      ellipsoid("shoe-sole",[.19,.035,.27],"#bcb4d9",[side*.205,.275,.08],lowerGroup);
+    }
+  }
+  if(state.accessory==="cap"){
+    ellipsoid("cap-crown",[.34,.12,.32],c,[0,2.82,-.01],avatar);
+    ellipsoid("cap-brim",[.32,.035,.2],dark,[0,2.76,.22],avatar);
+  }
+}
+
 
 const mat = (color, roughness=.58, extra={}) => new THREE.MeshPhysicalMaterial({
   color, roughness, metalness:0, clearcoat:.18, clearcoatRoughness:.42, ...extra
@@ -121,7 +198,7 @@ function recolor() {
   if(!avatar)return;
   avatar.traverse(o=>{
     if(!o.isMesh||!o.material?.color)return;
-    if(["body","shirt-panel","sleeve"].includes(o.name)) o.material.color.set(o.name==="shirt-panel"?new THREE.Color(state.outfit).multiplyScalar(.78):state.outfit);
+    if(["body","shirt-panel","sleeve"].includes(o.name)) o.material.color.set(state.outfit);
     if(["neck","head","ear","ear-inner","forearm","hand","finger","nose"].includes(o.name)) o.material.color.set(o.name==="ear-inner"?new THREE.Color(state.skin).multiplyScalar(.78):state.skin);
     if(o.name==="eyebrow") o.material.color.set(state.hair);
   });
@@ -183,13 +260,13 @@ function restoreSavedCharacter() {
     ["skin","hair","outfit"].forEach(k=>{if(typeof saved[k]==="string"&&/^#[0-9a-f]{6}$/i.test(saved[k]))state[k]=saved[k];});
     if(["short","curly","long","spiky","none"].includes(saved.hairStyle))state.hairStyle=saved.hairStyle;
     if(saved.name)document.querySelector("#characterName").value=saved.name;
-    document.querySelector("#hairStyle").value=state.hairStyle;
+    document.querySelector("#hairStyle").value=state.hairStyle;\n    ["topStyle","bottomStyle","shoeStyle","accessoryStyle"].forEach((id,i)=>{const key=["top","bottom","shoes","accessory"][i];const el=document.querySelector("#"+id);if(el)el.value=state[key];});
     [["skinSwatches","skin"],["hairSwatches","hair"],["outfitSwatches","outfit"]].forEach(([id,key])=>document.querySelectorAll(`#${id} .swatch`).forEach(b=>b.classList.toggle("selected",b.dataset.color===state[key])));
     document.querySelector("#skinValue").textContent=skinNames[state.skin]||"Personalizado";
   } catch(error){console.warn("Não foi possível restaurar o personagem salvo.",error);}
 }
 bindSwatches("skinSwatches","skin");bindSwatches("hairSwatches","hair");bindSwatches("outfitSwatches","outfit");
-document.querySelector("#hairStyle").addEventListener("change",e=>{state.hairStyle=e.target.value;recolor();});
+document.querySelector("#hairStyle").addEventListener("change",e=>{state.hairStyle=e.target.value;recolor();});\nfor(const [id,key] of [["topStyle","top"],["bottomStyle","bottom"],["shoeStyle","shoes"],["accessoryStyle","accessory"]]){const el=document.querySelector("#"+id);if(el)el.addEventListener("change",e=>{state[key]=e.target.value;buildWardrobe();});}
 document.querySelector("#waveBtn").addEventListener("click",()=>{waving=true;waveTime=0;});
 document.querySelector("#resetView").addEventListener("click",()=>{if(avatar){avatar.rotation.set(0,0,0);camera.position.set(0,2.15,7.4);camera.lookAt(0,1.55,0);}});
 document.querySelector("#saveBtn").addEventListener("click",()=>{
