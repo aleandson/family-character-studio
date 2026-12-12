@@ -141,7 +141,7 @@ function buildHair() {
       ellipsoid("curl",[.145,.15,.145],c,[Math.cos(a)*r,2.79+row*.12,Math.sin(a)*r*.72],hairGroup);
     }
     ellipsoid("curl-front",[.2,.14,.16],c,[0,2.72,.37],hairGroup);
-  } else if(style==="spiky") {
+  } else if(style==="braids") {\n    for(const side of [-1,1]){for(let i=0;i<4;i++)ellipsoid("braid-link",[.095,.13,.105],c,[side*.39,2.48-i*.15,.015],hairGroup);ellipsoid("braid-tip",[.07,.09,.08],c,[side*.39,1.84,.015],hairGroup);}\n    ellipsoid("braid-cap",[.49,.22,.43],c,[0,2.75,0],hairGroup);\n  } else if(style==="ponytail") {\n    ellipsoid("hair-fringe",[.37,.16,.2],c,[0,2.66,.32],hairGroup);ellipsoid("ponytail",[.15,.4,.15],c,[.36,2.55,-.28],hairGroup);ellipsoid("ponytail-tip",[.16,.16,.15],c,[.36,2.18,-.28],hairGroup);\n  } else if(style==="spiky") {
     for(let i=0;i<5;i++) {
       const lock=ellipsoid("hair-spike",[.105,.27,.13],c,[(i-2)*.17,2.96,.015],hairGroup);
       lock.rotation.z=(i-2)*-.16;
@@ -154,7 +154,8 @@ function buildHair() {
 }
 function buildFaceAccessories(){
   if(!glassesGroup){glassesGroup=new THREE.Group();avatar.add(glassesGroup);}
-  disposeGroup(glassesGroup);
+  if(!hatGroup){hatGroup=new THREE.Group();avatar.add(hatGroup);}
+  disposeGroup(glassesGroup);disposeGroup(hatGroup);
   if(state.glasses!=="none"){
     const frame=state.glasses==="round"?"#4a403d":"#25252b";
     for(const side of [-1,1]){
@@ -167,9 +168,9 @@ function buildFaceAccessories(){
   }
   if(state.hat==="cap"||state.hat==="beanie"){
     const color=state.hat==="cap"?"#5b75a5":"#df7897";
-    ellipsoid("hat-crown",[.35,.15,.34],color,[0,2.79,-.04],avatar);
-    if(state.hat==="cap")ellipsoid("hat-brim",[.33,.035,.2],color,[0,2.75,.2],avatar);
-    else ellipsoid("hat-pom",[.07,.07,.07],"#f5e5e9",[0,2.95,-.03],avatar);
+    ellipsoid("hat-crown",[.35,.15,.34],color,[0,2.79,-.04],hatGroup);
+    if(state.hat==="cap")ellipsoid("hat-brim",[.33,.035,.2],color,[0,2.75,.2],hatGroup);
+    else ellipsoid("hat-pom",[.07,.07,.07],"#f5e5e9",[0,2.95,-.03],hatGroup);
   }
 }
 function applyStageBackground(){
@@ -226,7 +227,7 @@ function recolor() {
     if(!o.isMesh||!o.material?.color)return;
     if(["body","shirt-panel","sleeve"].includes(o.name)) o.material.color.set(state.outfit);
     if(["body-base","neck","head","ear","ear-inner","forearm","hand","finger","nose","leg"].includes(o.name)) o.material.color.set(o.name==="ear-inner"?new THREE.Color(state.skin).multiplyScalar(.78):state.skin);
-    if(o.name==="eyebrow") o.material.color.set(state.hair);
+    if(o.name==="eyebrow") o.material.color.set(state.hair);\n    if(o.name==="iris") o.material.color.set(state.eye);
   });
   buildHair();
   buildWardrobe();
@@ -248,7 +249,7 @@ function init() {
   const key=new THREE.DirectionalLight("#fff0dc",3.2); key.position.set(-3,5,4); key.castShadow=true; key.shadow.mapSize.set(1024,1024); scene.add(key);
   const fill=new THREE.DirectionalLight("#c7c0ff",1.35); fill.position.set(3,2,4); scene.add(fill);
   const rim=new THREE.DirectionalLight("#9e8cff",2); rim.position.set(3,3,-3); scene.add(rim);
-  makeAvatar(); clock=new THREE.Clock(); loading.hidden=true;
+  makeAvatar(); applyStageBackground(); clock=new THREE.Clock(); loading.hidden=true;
 
   const pointers=new Map(); let lastX=0,lastY=0,lastPinch=0; const canvas=renderer.domElement;
   canvas.addEventListener("pointerdown",e=>{
@@ -288,7 +289,7 @@ function restoreSavedCharacter() {
     const saved=JSON.parse(localStorage.getItem(savedKey)||"null");if(!saved)return;
     ["skin","hair","outfit"].forEach(k=>{if(typeof saved[k]==="string"&&/^#[0-9a-f]{6}$/i.test(saved[k]))state[k]=saved[k];});
     if(["short","curly","long","spiky","braids","ponytail","none"].includes(saved.hairStyle))state.hairStyle=saved.hairStyle;
-    if(["tee","shirt","hoodie","jacket","dress"].includes(saved.top))state.top=saved.top;
+    if(["tee","shirt","hoodie","jacket","dress","sweater"].includes(saved.top))state.top=saved.top;
     if(["pants","shorts","skirt"].includes(saved.bottom))state.bottom=saved.bottom;
     if(["sneakers","boots","sandals"].includes(saved.shoes))state.shoes=saved.shoes;
     if(["none","cap"].includes(saved.accessory))state.accessory=saved.accessory;
