@@ -1,4 +1,5 @@
 {
+  "id": "./",
   "name": "Family Character Studio",
   "short_name": "Character Studio",
   "description": "Crie seu personagem Stylized 3D CGI.",
@@ -8,5 +9,10 @@
   "orientation": "portrait",
   "background_color": "#11101e",
   "theme_color": "#17152b",
-  "icons": [{"src":"./icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any"}]
+  "prefer_related_applications": false,
+  "icons": [
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
 }
