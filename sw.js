@@ -1,4 +1,4 @@
-const CACHE = "family-character-studio-v17";
+const CACHE = "family-character-studio-v18";
 const APP = ["./","./index.html","./styles.css","./app.js","./manifest.json","./assets/modular/manifest.json","./assets/characters/stylized-child/manifest.json","./assets/characters/stylized-child/base.glb","./assets/characters/stylized-child/slots/hair/short.glb","./assets/characters/stylized-child/slots/top/hoodie.glb","./assets/characters/stylized-child/slots/top/shirt.glb","./assets/characters/stylized-child/slots/top/tee.glb","./assets/characters/stylized-child/slots/top/jacket.glb","./assets/characters/stylized-child/slots/top/sweater.glb","./assets/characters/stylized-child/slots/bottom/pants.glb","./assets/characters/stylized-child/slots/bottom/shorts.glb","./assets/characters/stylized-child/slots/bottom/skirt.glb","./assets/characters/stylized-child/slots/shoes/sneakers.glb","./icon.svg","./icon-192.png","./icon-512.png","./apple-touch-icon.png"];
 const THREE = "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
 const GLTF_LOADER = "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js";
