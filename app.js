@@ -60,7 +60,7 @@ function render(){
  <path d="M164 557Q183 563 202 557M216 557Q238 563 258 557" fill="none" stroke="#b7b0c2" stroke-width="4"/>
  <path d="M124 342Q105 377 120 427Q127 440 141 430L159 372M276 342Q295 377 280 427Q273 440 259 430L241 372" fill="none" stroke="url(#skinShade)" stroke-width="27" stroke-linecap="round"/>
  <path d="M120 421Q111 442 128 450Q145 452 148 430M280 421Q289 442 272 450Q255 452 252 430" fill="none" stroke="${safeColor(state.skin)}" stroke-width="20" stroke-linecap="round"/>
- <g transform="translate(0 ${headY})">
+ <g>
  <path d="M122 164Q115 104 157 83Q202 54 248 80Q288 105 279 171L272 221Q263 283 204 294Q145 286 132 222Z" fill="url(#skinShade)" stroke="#8a594b" stroke-opacity=".12" stroke-width="3"/>
  <path d="M127 176Q111 158 119 139Q103 119 126 103Q137 71 174 73Q203 52 236 73Q280 71 286 119Q299 148 278 178Q271 144 247 135Q203 157 151 139Z" fill="${state.hair}" opacity="0"/>
  ${hair}
