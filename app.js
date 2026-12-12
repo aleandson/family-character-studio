@@ -4,7 +4,7 @@ const gltfLoader = new GLTFLoader();
 
 const stage = document.querySelector("#stage");
 const loading = document.querySelector("#stageLoading");
-const state = { skin:"#d99a72", hair:"#38251f", outfit:"#e8799a", hairStyle:"short", top:"hoodie", bottom:"pants", shoes:"sneakers", accessory:"none", eye:"#5b4438", expression:"smile", glasses:"none", hat:"none", background:"studio" };
+const state = { ageGroup:"child", gender:"masculino", skin:"#d99a72", hair:"#38251f", outfit:"#e8799a", hairStyle:"short", top:"hoodie", bottom:"pants", shoes:"sneakers", accessory:"none", eye:"#5b4438", expression:"smile", glasses:"none", hat:"none", background:"studio" };
 const savedKey = "family-character-studio-avatar";
 const skinNames = {"#d99a72":"Natural","#f0c49b":"Claro","#a96543":"Moreno","#70432f":"Escuro","#e7b58f":"Dourado"};
 let scene, camera, renderer, avatar, hairGroup;
@@ -448,6 +448,23 @@ function init() {
   const resize=new ResizeObserver(()=>{if(!stage.clientWidth||!stage.clientHeight)return;camera.aspect=stage.clientWidth/stage.clientHeight;camera.updateProjectionMatrix();renderer.setSize(stage.clientWidth,stage.clientHeight);});
   resize.observe(stage); renderScene();
 }
+function applyAgeProfile(){
+  if(!avatar)return;
+  const scale={child:1,teen:1.075,young:1.13,adult:1.16}[state.ageGroup]||1;
+  avatar.scale.set(scale,scale,scale);
+  renderScene();
+}
+function applyGenderPreset(){
+  const feminine=state.gender==="feminino";
+  state.hairStyle=feminine?"long":"short";
+  state.top=feminine?"tee":"hoodie";
+  document.querySelectorAll(".choice-card[data-key]").forEach(card=>{
+    if(card.dataset.key==="hairStyle"||card.dataset.key==="top")card.classList.toggle("selected",card.dataset.value===state[card.dataset.key]);
+  });
+  if(modularAvatarRoot){loadModularSlot("hair");loadModularSlot("top");}
+  else {buildHair();buildWardrobe();}
+  renderScene();
+}
 function renderScene() {
   if(renderer && scene && camera) renderer.render(scene,camera);
 }
@@ -470,7 +487,11 @@ function restoreSavedCharacter() {
     if(["none","cap"].includes(saved.accessory))state.accessory=saved.accessory;
     if(typeof saved.eye==="string"&&/^#[0-9a-f]{6}$/i.test(saved.eye))state.eye=saved.eye;
     for(const k of ["expression","glasses","hat","background"])if(typeof saved[k]==="string")state[k]=saved[k];
+    if(["child","teen","young","adult"].includes(saved.ageGroup))state.ageGroup=saved.ageGroup;
+    if(["masculino","feminino"].includes(saved.gender))state.gender=saved.gender;
     if(saved.name)document.querySelector("#characterName").value=saved.name;
+    document.querySelectorAll("[data-age]").forEach(b=>b.classList.toggle("active",b.dataset.age===state.ageGroup));
+    document.querySelectorAll("[data-gender]").forEach(b=>b.classList.toggle("active",b.dataset.gender===state.gender));
     ["topStyle","bottomStyle","shoeStyle","accessoryStyle"].forEach((id,i)=>{const key=["top","bottom","shoes","accessory"][i];const el=document.querySelector("#"+id);if(el)el.value=state[key];});
     [["skinSwatches","skin"],["hairSwatches","hair"],["outfitSwatches","outfit"]].forEach(([id,key])=>document.querySelectorAll(`#${id} .swatch`).forEach(b=>b.classList.toggle("selected",b.dataset.color===state[key])));
     document.querySelector("#skinValue").textContent=skinNames[state.skin]||"Personalizado";
@@ -479,6 +500,16 @@ function restoreSavedCharacter() {
 }
 bindSwatches("skinSwatches","skin");bindSwatches("hairSwatches","hair");bindSwatches("outfitSwatches","outfit");bindSwatches("eyeSwatches","eye");
 for(const [id,key] of [["topStyle","top"],["bottomStyle","bottom"],["shoeStyle","shoes"],["accessoryStyle","accessory"]]){const el=document.querySelector("#"+id);if(el)el.addEventListener("change",e=>{state[key]=e.target.value;if(modularAvatarRoot&&modularCategoryForState[key])loadModularSlot(modularCategoryForState[key]);else buildWardrobe();renderScene();});}
+document.querySelectorAll("[data-age]").forEach(button=>button.addEventListener("click",()=>{
+  state.ageGroup=button.dataset.age;
+  document.querySelectorAll("[data-age]").forEach(item=>item.classList.toggle("active",item===button));
+  applyAgeProfile();
+}));
+document.querySelectorAll("[data-gender]").forEach(button=>button.addEventListener("click",()=>{
+  state.gender=button.dataset.gender;
+  document.querySelectorAll("[data-gender]").forEach(item=>item.classList.toggle("active",item===button));
+  applyGenderPreset();
+}));
 document.querySelectorAll(".category-tab").forEach(tab=>tab.addEventListener("click",()=>{
   document.querySelectorAll(".category-tab").forEach(x=>x.classList.toggle("active",x===tab));
   document.querySelectorAll(".editor-section").forEach(panel=>panel.classList.toggle("active",panel.dataset.panel===tab.dataset.tab));
@@ -495,10 +526,13 @@ document.querySelectorAll(".choice-card[data-key]").forEach(card=>card.addEventL
   renderScene();
 }));
 document.querySelector("#resetCharacter").addEventListener("click",()=>{
-  Object.assign(state,{skin:"#d99a72",hair:"#38251f",outfit:"#e8799a",hairStyle:"short",top:"hoodie",bottom:"pants",shoes:"sneakers",accessory:"none",eye:"#5b4438",expression:"smile",glasses:"none",hat:"none",background:"studio"});
+  Object.assign(state,{ageGroup:"child",gender:"masculino",skin:"#d99a72",hair:"#38251f",outfit:"#e8799a",hairStyle:"short",top:"hoodie",bottom:"pants",shoes:"sneakers",accessory:"none",eye:"#5b4438",expression:"smile",glasses:"none",hat:"none",background:"studio"});
   document.querySelectorAll(".swatches").forEach(group=>{const key=group.id==="skinSwatches"?"skin":group.id==="hairSwatches"?"hair":"outfit";group.querySelectorAll(".swatch").forEach(b=>b.classList.toggle("selected",b.dataset.color===state[key]));});
   document.querySelectorAll(".choice-card[data-key]").forEach(card=>card.classList.toggle("selected",card.dataset.value===state[card.dataset.key]));
   document.querySelector("#skinValue").textContent="Natural";document.querySelector("#characterName").value="Meu personagem";
+  document.querySelectorAll("[data-age]").forEach(b=>b.classList.toggle("active",b.dataset.age==="child"));
+  document.querySelectorAll("[data-gender]").forEach(b=>b.classList.toggle("active",b.dataset.gender==="masculino"));
+  if(avatar)avatar.scale.set(1,1,1);
   document.querySelectorAll("#eyeSwatches .swatch").forEach(b=>b.classList.toggle("selected",b.dataset.color===state.eye));
   const smile=findFaceMesh(avatar,"smile");if(smile)smile.visible=true;
   if(modularAvatarRoot){for(const category of new Set(Object.values(modularCategoryForState)))loadModularSlot(category);updateModularColors();}
