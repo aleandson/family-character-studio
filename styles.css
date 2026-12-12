@@ -43,7 +43,7 @@
 .category-tab[data-tab="skin"]:before{content:"◉"}
 .category-tab.active{background:#df2f91;color:#fff;box-shadow:0 4px 12px #df2f9140}
 .editor-panel{display:grid;grid-template-columns:1fr;gap:12px;padding:0;border:0;background:transparent;box-shadow:none}
-.editor-section,.editor-section.active{display:block;background:#fff;border:1px solid #eeebf0;border-radius:20px;padding:15px;box-shadow:0 5px 18px #25213a0c}
+.editor-section{display:none;background:#fff;border:1px solid #eeebf0;border-radius:20px;padding:15px;box-shadow:0 5px 18px #25213a0c}.editor-section.active{display:block}
 .editor-section h2{font-size:17px;letter-spacing:-.025em;color:#17233a;margin-bottom:10px}
 .section-subtitle{font-size:12px}
 .choice-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
