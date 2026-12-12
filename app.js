@@ -288,8 +288,8 @@ function prepareLoadedPart(root,category){
     const source=Array.isArray(node.material)?node.material:[node.material];
     const prepared=source.map(original=>{
       const material=original.clone();
-      material.name=category==="top"?"outfit":category==="hair"?"hair":category==="bottom"?"bottom":category==="shoes"?"shoes":"accessory";
-      if(material.color)material.color.set(color);
+      if(category!=="base")material.name=category==="top"?"outfit":category==="hair"?"hair":category==="bottom"?"bottom":category==="shoes"?"shoes":"accessory";
+      if(category!=="base"&&material.color)material.color.set(color);
       return material;
     });
     node.material=Array.isArray(node.material)?prepared:prepared[0];
@@ -353,7 +353,9 @@ function updateModularColors(){
       if(role==="skin")material.color?.set(state.skin);
       else if(role.includes("hair"))material.color?.set(state.hair);
       else if(role==="outfit")material.color?.set(state.outfit);
-      else if(role==="eye")material.color?.set(state.eye);
+      else if(role==="eye"||role==="iris")material.color?.set(state.eye);
+      else if(role==="bottom")material.color?.set("#526c9c");
+      else if(role==="shoes")material.color?.set("#f5f0ff");
     }
   });
 }
