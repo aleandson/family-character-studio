@@ -141,7 +141,12 @@ function buildHair() {
       ellipsoid("curl",[.145,.15,.145],c,[Math.cos(a)*r,2.79+row*.12,Math.sin(a)*r*.72],hairGroup);
     }
     ellipsoid("curl-front",[.2,.14,.16],c,[0,2.72,.37],hairGroup);
-  } else if(style==="braids") {\n    for(const side of [-1,1]){for(let i=0;i<4;i++)ellipsoid("braid-link",[.095,.13,.105],c,[side*.39,2.48-i*.15,.015],hairGroup);ellipsoid("braid-tip",[.07,.09,.08],c,[side*.39,1.84,.015],hairGroup);}\n    ellipsoid("braid-cap",[.49,.22,.43],c,[0,2.75,0],hairGroup);\n  } else if(style==="ponytail") {\n    ellipsoid("hair-fringe",[.37,.16,.2],c,[0,2.66,.32],hairGroup);ellipsoid("ponytail",[.15,.4,.15],c,[.36,2.55,-.28],hairGroup);ellipsoid("ponytail-tip",[.16,.16,.15],c,[.36,2.18,-.28],hairGroup);\n  } else if(style==="spiky") {
+  } else if(style==="braids") {
+    for(const side of [-1,1]){for(let i=0;i<4;i++)ellipsoid("braid-link",[.095,.13,.105],c,[side*.39,2.48-i*.15,.015],hairGroup);ellipsoid("braid-tip",[.07,.09,.08],c,[side*.39,1.84,.015],hairGroup);}
+    ellipsoid("braid-cap",[.49,.22,.43],c,[0,2.75,0],hairGroup);
+  } else if(style==="ponytail") {
+    ellipsoid("hair-fringe",[.37,.16,.2],c,[0,2.66,.32],hairGroup);ellipsoid("ponytail",[.15,.4,.15],c,[.36,2.55,-.28],hairGroup);ellipsoid("ponytail-tip",[.16,.16,.15],c,[.36,2.18,-.28],hairGroup);
+  } else if(style==="spiky") {
     for(let i=0;i<5;i++) {
       const lock=ellipsoid("hair-spike",[.105,.27,.13],c,[(i-2)*.17,2.96,.015],hairGroup);
       lock.rotation.z=(i-2)*-.16;
@@ -227,7 +232,8 @@ function recolor() {
     if(!o.isMesh||!o.material?.color)return;
     if(["body","shirt-panel","sleeve"].includes(o.name)) o.material.color.set(state.outfit);
     if(["body-base","neck","head","ear","ear-inner","forearm","hand","finger","nose","leg"].includes(o.name)) o.material.color.set(o.name==="ear-inner"?new THREE.Color(state.skin).multiplyScalar(.78):state.skin);
-    if(o.name==="eyebrow") o.material.color.set(state.hair);\n    if(o.name==="iris") o.material.color.set(state.eye);
+    if(o.name==="eyebrow") o.material.color.set(state.hair);
+    if(o.name==="iris") o.material.color.set(state.eye);
   });
   buildHair();
   buildWardrobe();
